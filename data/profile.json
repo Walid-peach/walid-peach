@@ -1,8 +1,8 @@
 {
-  "updated": "2026-11-28",
-  "contributions": 3282,
+  "updated": "2026-11-29",
+  "contributions": 3314,
   "public_repositories": 18,
-  "public_pull_requests": 504,
+  "public_pull_requests": 515,
   "languages": {
     "Jupyter Notebook": 8318585,
     "TypeScript": 1728848,
@@ -26,45 +26,6 @@
     "Objective-C": 38
   },
   "weeks": [
-    {
-      "contributionDays": [
-        {
-          "date": "2025-11-23",
-          "contributionCount": 0,
-          "weekday": 0
-        },
-        {
-          "date": "2025-11-24",
-          "contributionCount": 0,
-          "weekday": 1
-        },
-        {
-          "date": "2025-11-25",
-          "contributionCount": 0,
-          "weekday": 2
-        },
-        {
-          "date": "2025-11-26",
-          "contributionCount": 0,
-          "weekday": 3
-        },
-        {
-          "date": "2025-11-27",
-          "contributionCount": 0,
-          "weekday": 4
-        },
-        {
-          "date": "2025-11-28",
-          "contributionCount": 0,
-          "weekday": 5
-        },
-        {
-          "date": "2025-11-29",
-          "contributionCount": 0,
-          "weekday": 6
-        }
-      ]
-    },
     {
       "contributionDays": [
         {
@@ -2083,13 +2044,22 @@
         },
         {
           "date": "2026-11-27",
-          "contributionCount": 4,
+          "contributionCount": 15,
           "weekday": 5
         },
         {
           "date": "2026-11-28",
-          "contributionCount": 0,
+          "contributionCount": 2,
           "weekday": 6
+        }
+      ]
+    },
+    {
+      "contributionDays": [
+        {
+          "date": "2026-11-29",
+          "contributionCount": 19,
+          "weekday": 0
         }
       ]
     }
