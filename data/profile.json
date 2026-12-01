@@ -1,13 +1,13 @@
 {
-  "updated": "2026-11-30",
-  "contributions": 3362,
+  "updated": "2026-12-01",
+  "contributions": 3428,
   "public_repositories": 18,
-  "public_pull_requests": 519,
+  "public_pull_requests": 526,
   "languages": {
     "Jupyter Notebook": 8318585,
-    "Python": 1742264,
-    "TypeScript": 1740993,
-    "Swift": 1010772,
+    "Python": 1762377,
+    "TypeScript": 1741344,
+    "Swift": 1010758,
     "HTML": 216133,
     "CSS": 66665,
     "Kotlin": 65398,
@@ -21,7 +21,7 @@
     "HCL": 21885,
     "CMake": 19788,
     "Makefile": 7607,
-    "Dockerfile": 1156,
+    "Dockerfile": 1862,
     "Astro": 297,
     "Objective-C": 38
   },
@@ -2063,8 +2063,13 @@
         },
         {
           "date": "2026-11-30",
-          "contributionCount": 17,
+          "contributionCount": 43,
           "weekday": 1
+        },
+        {
+          "date": "2026-12-01",
+          "contributionCount": 40,
+          "weekday": 2
         }
       ]
     }
