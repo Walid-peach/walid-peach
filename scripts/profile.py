@@ -17,19 +17,23 @@ USER = 'Walid-peach'
 THEMES = {
     'dark': {
         'chassis': '#15181e',
-        'well': '#0c0f14',
-        'key': '#1b1f27',
+        'well': '#0a0d12',
+        'kpi_bg': '#0a0d12',
+        'kpi_border': '#343d4c',
+        'kpi_coral_bg': '#171014',
+        'kpi_coral_border': '#ff6b57',
+        'key': '#191d25',
         'border': '#2b313c',
         'border_well': '#222833',
         'hairline': '#232934',
         'hairline_well': '#1a1f28',
-        'kpi_divider': '#191e27',
         'top_shine': '#ffffff',
         'top_shine_opacity': '0.06',
-        'ink': '#eef2f6',
-        'muted': '#95a0ae',
-        'dim': '#646f7e',
-        'subtle': '#46505e',
+        'ink': '#ffffff',
+        'muted': '#a3aebc',
+        'kpi_label': '#c6cfd9',
+        'dim': '#778292',
+        'subtle': '#5a6575',
         'coral': '#ff6b57',
         'led_off': '#1d222b',
         'brick_empty': '#1b2029',
@@ -40,23 +44,27 @@ THEMES = {
     'light': {
         'chassis': '#f4f3ee',
         'well': '#eae8e1',
+        'kpi_bg': '#e9e7df',
+        'kpi_border': '#c6c2b6',
+        'kpi_coral_bg': '#f7e9e6',
+        'kpi_coral_border': '#e24c38',
         'key': '#faf9f5',
         'border': '#d5d2c8',
         'border_well': '#dcd9cf',
         'hairline': '#e2dfd7',
         'hairline_well': '#dedbd2',
-        'kpi_divider': '#dcd9cf',
         'top_shine': '#ffffff',
         'top_shine_opacity': '0.80',
-        'ink': '#16181d',
-        'muted': '#4e5662',
-        'dim': '#6c7480',
-        'subtle': '#87909c',
-        'coral': '#e6503c',
+        'ink': '#111318',
+        'muted': '#4c5460',
+        'kpi_label': '#2d343e',
+        'dim': '#666e7a',
+        'subtle': '#7c8591',
+        'coral': '#df4834',
         'led_off': '#d8d5cc',
         'brick_empty': '#dcd9d0',
-        'brick_shades': ('#efb4a8', '#ea8c7a', '#e86c57', '#e6503c'),
-        'lang_colors': ('#e6503c', '#1e232b', '#6c7684', '#a4acb7'),
+        'brick_shades': ('#efb4a8', '#ea8c7a', '#e86c57', '#df4834'),
+        'lang_colors': ('#df4834', '#1e232b', '#6c7684', '#a4acb7'),
         'logo_stroke': '#dcd9cf',
     },
 }
@@ -118,24 +126,27 @@ CONTACTS = [
     {
         'slug': 'portfolio',
         'label': 'PORTFOLIO',
+        'short': 'WEB',
         'url': 'https://walidelkhoukh.com',
-        'width': 116,
+        'mobile_w': 116,
         'arrow': True,
         'alt': 'Portfolio',
     },
     {
         'slug': 'linkedin',
         'label': 'LINKEDIN',
+        'short': 'IN',
         'url': 'https://www.linkedin.com/in/walid-elkhoukh',
-        'width': 108,
+        'mobile_w': 108,
         'arrow': True,
         'alt': 'LinkedIn',
     },
     {
         'slug': 'email',
         'label': 'EMAIL',
+        'short': 'MAIL',
         'url': 'mailto:contact@walidelkhoukh.com',
-        'width': 74,
+        'mobile_w': 74,
         'arrow': False,
         'alt': 'Email',
     },
@@ -270,6 +281,7 @@ def language_parts(languages):
 def svg_open(w, h, title, reduced_motion=True):
     style = (
         f'.mono{{font-family:{FONT_MONO};font-weight:400}}'
+        f'.monob{{font-family:{FONT_MONO};font-weight:700}}'
         f'.sans{{font-family:{FONT_SANS};font-weight:700}}'
     )
     if reduced_motion:
@@ -318,6 +330,28 @@ def well(t, x, y, w, h, rx=7):
     )
 
 
+def contact_icon_svg(slug, x, y, size, color):
+    s = size / 24.0
+    if slug == 'portfolio':
+        body = (
+            f'<circle cx="12" cy="12" r="9" fill="none" stroke="{color}" stroke-width="1.8"/>'
+            f'<ellipse cx="12" cy="12" rx="4.2" ry="9" fill="none" stroke="{color}" stroke-width="1.6"/>'
+            f'<path d="M3.5 12h17" stroke="{color}" stroke-width="1.6"/>'
+        )
+    elif slug == 'linkedin':
+        body = (
+            f'<rect x="3" y="3" width="18" height="18" rx="3.5" fill="none" stroke="{color}" stroke-width="1.8"/>'
+            f'<path d="M8 10.5v6M12 16.5v-6m0 2.5c0-3.2 4.5-3.2 4.5 0v3.5" fill="none" stroke="{color}" stroke-width="1.8" stroke-linecap="round"/>'
+            f'<circle cx="8" cy="7.5" r="1" fill="{color}"/>'
+        )
+    else:
+        body = (
+            f'<rect x="2.5" y="5" width="19" height="14" rx="2.8" fill="none" stroke="{color}" stroke-width="1.8"/>'
+            f'<path d="m3.5 7 8.5 5.8L20.5 7" fill="none" stroke="{color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+    return f'<g transform="translate({x:.1f} {y:.1f}) scale({s:.4f})">{body}</g>'
+
+
 def project_logo_svg(logo, x, y, size=18, stroke=None):
     """Inline vector project logos extracted from the project repos."""
     s = size / 100.0
@@ -355,22 +389,18 @@ def project_logo_svg(logo, x, y, size=18, stroke=None):
     return ''
 
 
-def dot_matrix_text(x, y, value, pitch=3.8, dot=2.6, color='#eef2f6', accent_suffix='', accent_color='#ff6b57'):
+def dot_matrix_text(x, y, value, pitch=4.0, dot=3.2, color='#ffffff', accent_all=False, accent_color='#ff6b57'):
+    """Bold chunky 5x7 dot-matrix LED numerals for high visibility."""
     out = []
     cursor_x = float(x)
     text_str = str(value)
-    accent_start = (
-        len(text_str) - len(accent_suffix)
-        if accent_suffix and text_str.endswith(accent_suffix)
-        else len(text_str)
-    )
-    rx = round(dot * 0.32, 2)
-    for idx, ch in enumerate(text_str):
+    fill = accent_color if accent_all else color
+    rx = round(dot * 0.28, 2)
+    for ch in text_str:
         glyph = DOT_GLYPHS.get(ch)
         if not glyph:
-            cursor_x += 3 * pitch
+            cursor_x += 2.6 * pitch
             continue
-        fill = accent_color if idx >= accent_start else color
         cols = len(glyph[0])
         for row_i, row in enumerate(glyph):
             for col_i, bit in enumerate(row):
@@ -381,8 +411,8 @@ def dot_matrix_text(x, y, value, pitch=3.8, dot=2.6, color='#eef2f6', accent_suf
                         f'<rect x="{dx:.1f}" y="{dy:.1f}" width="{dot:.1f}" '
                         f'height="{dot:.1f}" rx="{rx}" fill="{fill}"/>'
                     )
-        cursor_x += (cols + 1.4) * pitch
-    return ''.join(out), cursor_x - 1.4 * pitch
+        cursor_x += (cols + 1.25) * pitch
+    return ''.join(out), cursor_x - 1.25 * pitch
 
 
 def simulate(bricks, width, height, seconds=30, fps=24):
@@ -487,75 +517,96 @@ def breakout(data, x, y, width, height, animated=True, theme='dark'):
     return ''.join(out)
 
 
-def render_contact(contact, theme='dark'):
+def render_contact(contact, tier='desktop', theme='dark'):
+    """Tactile hardware contact keys: inline square keycaps next to title on desktop/compact, pill row on mobile."""
     t = THEMES[theme]
-    w = contact['width']
-    h = 30
-    suffix = ' ↗' if contact['arrow'] else ''
+    if tier == 'mobile':
+        w = contact['mobile_w']
+        h = 30
+        suffix = ' ↗' if contact['arrow'] else ''
+        out = svg_open(w, h, contact['alt'], reduced_motion=False)
+        out += (
+            f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="6" '
+            f'fill="{t["key"]}" stroke="{t["border"]}" stroke-width="1"/>'
+            f'<path d="M6 1.5H{w - 6}" stroke="{t["top_shine"]}" stroke-opacity="{t["top_shine_opacity"]}" stroke-width="1"/>'
+        )
+        out += contact_icon_svg(contact['slug'], 8, 8, 14, t['coral'])
+        out += text_el(
+            26,
+            19,
+            f'{contact["label"]}{suffix}',
+            size=10,
+            color=t['ink'],
+            cls='mono',
+            extra='letter-spacing="0.08em"',
+        )
+        return out + '</svg>\n'
+
+    # Desktop (98x94) & Compact (70x88) square TE hardware keycaps matching intro height
+    w, h = (70, 88) if tier == 'compact' else (98, 94)
     out = svg_open(w, h, contact['alt'], reduced_motion=False)
+    out += chassis(t, w, h, rx=9)
+    # Recessed inner keycap well
+    pad = 6 if tier == 'compact' else 7
     out += (
-        f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="6" '
-        f'fill="{t["key"]}" stroke="{t["border"]}" stroke-width="1"/>'
-        f'<path d="M6 1.5H{w - 6}" stroke="{t["top_shine"]}" stroke-opacity="{t["top_shine_opacity"]}" stroke-width="1"/>'
+        f'<rect x="{pad}" y="{pad}" width="{w - 2 * pad}" height="{h - 2 * pad}" rx="6" '
+        f'fill="{t["key"]}" stroke="{t["border_well"]}" stroke-width="1"/>'
     )
-    out += f'<circle cx="13" cy="{h / 2:.1f}" r="2.2" fill="{t["coral"]}"/>'
+    if contact['arrow']:
+        out += text_el(w - pad - 6, pad + 13, '↗', 10, t['dim'], 'mono', 'text-anchor="end"')
+    icon_sz = 18 if tier == 'compact' else 20
+    out += contact_icon_svg(contact['slug'], (w - icon_sz) / 2, 23 if tier == 'compact' else 25, icon_sz, t['coral'])
+    lbl = contact['short'] if tier == 'compact' else contact['label']
     out += text_el(
-        22,
-        19,
-        f'{contact["label"]}{suffix}',
-        size=10.5,
+        w / 2,
+        h - 16 if tier == 'compact' else h - 18,
+        lbl,
+        size=9.5 if tier == 'compact' else 9.5,
         color=t['ink'],
-        cls='mono',
-        extra='letter-spacing="0.09em"',
+        cls='monob',
+        extra='text-anchor="middle" letter-spacing="0.1em"',
     )
     return out + '</svg>\n'
 
 
 def render_intro(tier='desktop', theme='dark'):
+    """Identity console without ONLINE dot/text; sized to sit inline next to the 3 contact keycaps on desktop/compact."""
     t = THEMES[theme]
-    w = WIDTHS[tier]
-    h = {'desktop': 112, 'compact': 106, 'mobile': 108}[tier]
-    px = 16 if tier == 'mobile' else 18
-    out = svg_open(w, h, 'Walid El Khoukh — AI & Data Engineer')
-    out += chassis(t, w, h)
-    out += text_el(px, 20, 'ID // WALID EL KHOUKH', 10, t['dim'], 'mono', 'letter-spacing="0.12em"')
-    out += led_dot(w - px - 48, 16.5, r=2.5, color=t['coral'])
-    out += text_el(w - px, 20, 'ONLINE', 9.5, t['muted'], 'mono', 'text-anchor="end" letter-spacing="0.12em"')
-    out += rule(1, 31, w - 1, 31, t['hairline'])
     if tier == 'mobile':
-        out += text_el(px, 64, 'AI & DATA ENGINEER', 20, t['ink'], 'sans', 'letter-spacing="0.03em"')
-        out += text_el(px, 88, 'Turning complex data into useful tools.', 11.5, t['muted'], 'mono')
-    elif tier == 'compact':
-        out += text_el(px, 64, 'AI & DATA ENGINEER', 22, t['ink'], 'sans', 'letter-spacing="0.03em"')
-        out += text_el(px, 88, 'Turning complex data into useful tools.', 12, t['muted'], 'mono')
-        out += well(t, w - 156, 44, 138, 48, rx=6)
-        out += text_el(w - 146, 62, 'FOCUS', 8.5, t['dim'], 'mono', 'letter-spacing="0.1em"')
-        out += text_el(w - 28, 62, 'DATA + AI', 9, t['ink'], 'mono', 'text-anchor="end"')
-        out += rule(w - 146, 69, w - 28, 69, t['hairline_well'])
-        out += text_el(w - 146, 83, 'STACK', 8.5, t['dim'], 'mono', 'letter-spacing="0.1em"')
-        out += text_el(w - 28, 83, 'PY · TS · SQL', 9, t['coral'], 'mono', 'text-anchor="end"')
+        w, h = 380, 96
+        px = 16
+        out = svg_open(w, h, 'Walid El Khoukh — AI & Data Engineer')
+        out += chassis(t, w, h, rx=10)
+        out += text_el(px, 20, 'ID // WALID EL KHOUKH', 10, t['dim'], 'mono', 'letter-spacing="0.12em"')
+        out += rule(1, 30, w - 1, 30, t['hairline'])
+        out += text_el(px, 60, 'AI & DATA ENGINEER', 20, t['ink'], 'sans', 'letter-spacing="0.03em"')
+        out += text_el(px, 82, 'Turning complex data into useful tools.', 11.5, t['muted'], 'mono')
+        return out + '</svg>\n'
+
+    w, h = (328, 88) if tier == 'compact' else (504, 94)
+    px = 14 if tier == 'compact' else 18
+    out = svg_open(w, h, 'Walid El Khoukh — AI & Data Engineer')
+    out += chassis(t, w, h, rx=10)
+    out += text_el(px, 19.5, 'ID // WALID EL KHOUKH', 9.5 if tier == 'compact' else 10, t['dim'], 'mono', 'letter-spacing="0.12em"')
+    out += rule(1, 29, w - 1, 29, t['hairline'])
+    if tier == 'compact':
+        out += text_el(px, 56, 'AI & DATA ENGINEER', 20, t['ink'], 'sans', 'letter-spacing="0.03em"')
+        out += text_el(px, 76, 'Turning complex data into useful tools.', 11, t['muted'], 'mono')
     else:
-        out += text_el(px, 67, 'AI & DATA ENGINEER', 26, t['ink'], 'sans', 'letter-spacing="0.03em"')
-        out += text_el(px, 92, 'Turning complex data into useful tools.', 13, t['muted'], 'mono')
-        out += well(t, w - 196, 45, 178, 52, rx=6)
-        out += text_el(w - 184, 64, 'FOCUS', 9, t['dim'], 'mono', 'letter-spacing="0.12em"')
-        out += text_el(w - 30, 64, 'DATA + AI', 9.5, t['ink'], 'mono', 'text-anchor="end" letter-spacing="0.08em"')
-        out += rule(w - 184, 72, w - 30, 72, t['hairline_well'])
-        out += text_el(w - 184, 87, 'STACK', 9, t['dim'], 'mono', 'letter-spacing="0.12em"')
-        out += text_el(w - 30, 87, 'PY · TS · SQL', 9.5, t['coral'], 'mono', 'text-anchor="end" letter-spacing="0.06em"')
+        out += text_el(px, 60, 'AI & DATA ENGINEER', 24, t['ink'], 'sans', 'letter-spacing="0.03em"')
+        out += text_el(px, 81, 'Turning complex data into useful tools.', 12.5, t['muted'], 'mono')
     return out + '</svg>\n'
 
 
 def render_projects_header(tier='desktop', theme='dark'):
     t = THEMES[theme]
     w = WIDTHS[tier]
-    h = 24
+    h = 22
     px = 4
     out = svg_open(w, h, 'Projects header', reduced_motion=False)
-    out += led_dot(px + 4, 12, r=2.0, color=t['coral'], glow=False)
-    out += text_el(px + 14, 15.5, 'SYS.PROJECTS', 10, t['dim'], 'mono', 'letter-spacing="0.14em"')
-    out += rule(122, 12, w - 92, 12, t['border_well'])
-    out += text_el(w - px, 15.5, 'UNIT 01–03', 10, t['dim'], 'mono', 'text-anchor="end" letter-spacing="0.12em"')
+    out += text_el(px, 14.5, 'SYS.PROJECTS', 10, t['dim'], 'mono', 'letter-spacing="0.14em"')
+    out += rule(112, 11, w - 92, 11, t['border_well'])
+    out += text_el(w - px, 14.5, 'UNIT 01–03', 10, t['dim'], 'mono', 'text-anchor="end" letter-spacing="0.12em"')
     return out + '</svg>\n'
 
 
@@ -570,7 +621,6 @@ def render_project_card(project, tier='desktop', theme='dark'):
         out = svg_open(w, h, project['alt'])
         out += chassis(t, w, h, rx=8)
         out += text_el(px, 18, project['unit'], 9.5, t['dim'], 'mono', 'letter-spacing="0.12em"')
-        out += led_dot(w - 13, 14.5, r=2.3, color=t['coral'] if has_link else t['muted'], glow=has_link)
         out += rule(1, 25, w - 1, 25, t['hairline'])
         lines = project['pad_lines']
         if logo:
@@ -594,8 +644,7 @@ def render_project_card(project, tier='desktop', theme='dark'):
     out = svg_open(w, h, project['alt'])
     out += chassis(t, w, h, rx=9)
     out += text_el(px, 18, project['unit'], 9.5, t['dim'], 'mono', 'letter-spacing="0.12em"')
-    out += f'<rect x="{w - 38}" y="12.5" width="13" height="3" rx="1.5" fill="{t["border"]}"/>'
-    out += led_dot(w - 15, 14, r=2.3, color=t['coral'] if has_link else t['muted'], glow=has_link)
+    out += f'<rect x="{w - 28}" y="12.5" width="14" height="3" rx="1.5" fill="{t["border"]}"/>'
     out += rule(1, 26, w - 1, 26, t['hairline'])
     title_sz = 13.5 if tier == 'compact' else 15.5
     sub_sz = 10.2 if tier == 'compact' else 11
@@ -650,47 +699,81 @@ def render_language_bars(data, x, y, w, h, theme='dark'):
             fill = colors[i] if s < lit else t['led_off']
             out.append(f'<rect x="{sx:.1f}" y="{ry:.1f}" width="{seg_w:.1f}" height="{seg_h:.1f}" rx="1" fill="{fill}"/>')
         out.append('</g>')
-        out.append(text_el(x + w - 12, ry + 9.5, f'{share:.0%}', 10 if w < 300 else 10.5, t['ink'], 'mono', 'text-anchor="end"'))
+        out.append(text_el(x + w - 12, ry + 9.5, f'{share:.0%}', 10 if w < 300 else 10.5, t['ink'], 'monob', 'text-anchor="end"'))
     return ''.join(out)
+
+
+def render_kpi_card(t, x, y, w, h, val, unit, label, pitch=4.0, dot=3.2):
+    """Bold Mono LED KPI tile with chunky signal-orange dot-matrix numerals."""
+    out = (
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="7" '
+        f'fill="{t["kpi_bg"]}" stroke="{t["kpi_border"]}" stroke-width="1.15"/>'
+    )
+    pad_x = 12 if w >= 150 else 10
+    pad_y = 12 if h >= 70 else 10
+    dots, end_x = dot_matrix_text(
+        x + pad_x,
+        y + pad_y,
+        val,
+        pitch=pitch,
+        dot=dot,
+        color=t['coral'],
+        accent_all=True,
+        accent_color=t['coral'],
+    )
+    out += dots
+    if unit:
+        unit_y = y + pad_y + 7 * pitch - 1.5
+        out += text_el(
+            end_x + 5,
+            unit_y,
+            unit,
+            size=9.5 if pitch >= 3.5 else 8.5,
+            color=t['muted'],
+            cls='monob',
+            extra='letter-spacing="0.06em"',
+        )
+    lbl_y = y + h - 11
+    out += text_el(
+        x + pad_x,
+        lbl_y,
+        label,
+        size=9.5 if w >= 150 else 8.5,
+        color=t['kpi_label'],
+        cls='monob',
+        extra='letter-spacing="0.09em"',
+    )
+    return out
 
 
 def render_telemetry(data, tier='desktop', animated=True, theme='dark'):
     t = THEMES[theme]
     w = WIDTHS[tier]
-    h = {'desktop': 274, 'compact': 266, 'mobile': 472}[tier]
+    h = {'desktop': 282, 'compact': 272, 'mobile': 486}[tier]
     px = 14
     streak = longest_streak(data)
     stats = [
-        (f'{data["contributions"]:,}', '/YR', 'CONTRIBUTIONS', ''),
-        (f'{streak}D', 'STREAK', 'LONGEST RUN', 'D'),
-        (str(data['public_pull_requests']), 'PRS', 'PUBLIC AUTHORED', ''),
-        (str(data['public_repositories']), 'REPOS', 'ORIGINAL PUBLIC', ''),
+        (f'{data["contributions"]:,}', '/YR', 'CONTRIBUTIONS'),
+        (str(streak), 'DAYS', 'LONGEST STREAK'),
+        (str(data['public_pull_requests']), '', 'PUBLIC PRS'),
+        (str(data['public_repositories']), '', 'ORIGINAL REPOS'),
     ]
     out = svg_open(w, h, 'GitHub Hardware Telemetry Deck')
     out += chassis(t, w, h)
     out += text_el(px + 2, 20, 'TELEMETRY', 10, t['dim'], 'mono', 'letter-spacing="0.14em"')
-    out += led_dot(w - px - 122, 16.5, r=2.3, color=t['coral'])
     out += text_el(w - px - 2, 20, f'SYNC {data["updated"]}', 9.5, t['dim'], 'mono', 'text-anchor="end" letter-spacing="0.08em"')
     out += rule(1, 30, w - 1, 30, t['hairline'])
 
     if tier == 'mobile':
-        kpi_h = 126
-        out += well(t, px, 40, w - 2 * px, kpi_h, rx=7)
-        mid_x = w // 2
-        mid_y = 40 + kpi_h // 2
-        out += rule(mid_x, 48, mid_x, 40 + kpi_h - 8, t['kpi_divider'])
-        out += rule(px + 10, mid_y, w - px - 10, mid_y, t['kpi_divider'])
-        for i, (val, unit, sub, accent) in enumerate(stats):
-            cx = px + 14 + (i % 2) * ((w - 2 * px) // 2)
-            cy = 40 + 12 + (i // 2) * (kpi_h // 2)
-            dots, end_x = dot_matrix_text(
-                cx, cy, val, pitch=3.2, dot=2.2, color=t['ink'], accent_suffix=accent, accent_color=t['coral']
-            )
-            out += dots
-            out += text_el(end_x + 5, cy + 21, unit, 8.5, t['coral'] if accent else t['dim'], 'mono', 'letter-spacing="0.08em"')
-            out += text_el(cx, cy + 37, sub, 8.5, t['subtle'], 'mono', 'letter-spacing="0.1em"')
-        out += render_language_bars(data, px, 176, w - 2 * px, 134, theme=theme)
-        by, bh = 320, 138
+        gap = 8
+        card_w = (w - 2 * px - gap) / 2
+        card_h = 64
+        for i, (val, unit, lbl) in enumerate(stats):
+            cx = px + (i % 2) * (card_w + gap)
+            cy = 40 + (i // 2) * (card_h + gap)
+            out += render_kpi_card(t, cx, cy, card_w, card_h, val, unit, lbl, pitch=3.3, dot=2.6)
+        out += render_language_bars(data, px, 186, w - 2 * px, 136, theme=theme)
+        by, bh = 332, 140
         out += well(t, px, by, w - 2 * px, bh, rx=7)
         out += text_el(px + 12, by + 18, 'MATRIX // BREAKOUT', 9.5, t['dim'], 'mono', 'letter-spacing="0.12em"')
         out += text_el(w - px - 12, by + 18, '32S LOOP', 8.5, t['subtle'], 'mono', 'text-anchor="end" letter-spacing="0.08em"')
@@ -702,42 +785,22 @@ def render_telemetry(data, tier='desktop', animated=True, theme='dark'):
         else:
             out += breakout(data, px + 11, by + 33, bw, b_inner_h, False, theme=theme)
     else:
-        kpi_w = w - 2 * px
-        kpi_h = 66 if tier == 'compact' else 72
-        out += well(t, px, 40, kpi_w, kpi_h, rx=7)
-        col_w = kpi_w / 4
-        pitch = 2.9 if tier == 'compact' else 3.8
-        dot = 2.0 if tier == 'compact' else 2.6
-        for i, (val, unit, sub, accent) in enumerate(stats):
-            col_x = px + i * col_w
-            if i > 0:
-                out += rule(round(col_x), 50, round(col_x), 40 + kpi_h - 10, t['kpi_divider'])
-            cx = col_x + (12 if tier == 'compact' else 18)
-            cy = 51 if tier == 'compact' else 52
-            dots, end_x = dot_matrix_text(
-                cx, cy, val, pitch=pitch, dot=dot, color=t['ink'], accent_suffix=accent, accent_color=t['coral']
-            )
-            out += dots
-            unit_y = cy + (19 if tier == 'compact' else 25)
-            sub_y = cy + (39 if tier == 'compact' else 46)
-            out += text_el(
-                end_x + (5 if tier == 'compact' else 7),
-                unit_y,
-                unit,
-                8.5 if tier == 'compact' else 9.5,
-                t['coral'] if accent else t['dim'],
-                'mono',
-                'letter-spacing="0.06em"',
-            )
-            out += text_el(cx, sub_y, sub, 8 if tier == 'compact' else 9, t['subtle'], 'mono', 'letter-spacing="0.1em"')
+        gap = 8
+        card_w = (w - 2 * px - 3 * gap) / 4
+        card_h = 70 if tier == 'compact' else 78
+        pitch = 3.0 if tier == 'compact' else 4.0
+        dot = 2.4 if tier == 'compact' else 3.2
+        for i, (val, unit, lbl) in enumerate(stats):
+            cx = px + i * (card_w + gap)
+            out += render_kpi_card(t, cx, 40, card_w, card_h, val, unit, lbl, pitch=pitch, dot=dot)
 
-        bay_y = 40 + kpi_h + 10
+        bay_y = 40 + card_h + 12
         bay_h = h - bay_y - 14
-        gap = 10 if tier == 'compact' else 12
-        bay_w = (w - 2 * px - gap) // 2
+        bay_gap = 10 if tier == 'compact' else 12
+        bay_w = (w - 2 * px - bay_gap) // 2
         out += render_language_bars(data, px, bay_y, bay_w, bay_h, theme=theme)
 
-        rx = px + bay_w + gap
+        rx = px + bay_w + bay_gap
         out += well(t, rx, bay_y, bay_w, bay_h, rx=7)
         out += text_el(rx + 12, bay_y + 18, 'MATRIX // BREAKOUT', 9.5, t['dim'], 'mono', 'letter-spacing="0.12em"')
         if bay_w >= 300:
@@ -770,14 +833,15 @@ def render(data, mobile=False, animated=True, panel='activity', tier=None, theme
     raise ValueError(f'Unknown panel: {panel}')
 
 
-def picture_block(base, width, alt, inline=False):
+def picture_block(base, alt, width=None, inline=False):
+    w_attr = f' width="{width}"' if width else ''
     sources = [
         f'<source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/{base}-light-mobile.svg">',
         f'<source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/{base}-light-compact.svg">',
         f'<source media="(prefers-color-scheme: light)" srcset="./assets/{base}-light.svg">',
         f'<source media="(max-width: 640px)" srcset="./assets/{base}-mobile.svg">',
         f'<source media="(max-width: 1012px)" srcset="./assets/{base}-compact.svg">',
-        f'<img src="./assets/{base}.svg" width="{width}" alt="{escape(alt)}">',
+        f'<img src="./assets/{base}.svg"{w_attr} alt="{escape(alt)}">',
     ]
     if inline:
         return '<picture>' + ''.join(sources) + '</picture>'
@@ -785,16 +849,21 @@ def picture_block(base, width, alt, inline=False):
 
 
 def readme(data):
-    contact_links = '\n'.join(
-        f'  <a href="{c["url"]}"><picture>'
-        f'<source media="(prefers-color-scheme: light)" srcset="./assets/contact-{c["slug"]}-light.svg">'
-        f'<img src="./assets/contact-{c["slug"]}.svg" width="{c["width"]}" height="30" alt="{c["alt"]}">'
-        f'</picture></a>'
+    # Top inline row: Identity console + 3 tactile hardware contact keys on the same line (stacks cleanly on mobile)
+    intro_pic = picture_block(
+        'intro',
+        'Walid El Khoukh — AI & Data Engineer. Turning complex data into useful tools.',
+        inline=True,
+    )
+    contact_items = '\n'.join(
+        f'  <a href="{c["url"]}">{picture_block("contact-" + c["slug"], c["alt"], inline=True)}</a>'
         for c in CONTACTS
     )
+    hero_row = f'<p align="center">\n  {intro_pic}\n{contact_items}\n</p>'
+
     cards = []
     for p in PROJECTS:
-        pic = picture_block(f'project-{p["slug"]}', '32.2%', p['alt'], inline=True)
+        pic = picture_block(f'project-{p["slug"]}', p['alt'], width='32.2%', inline=True)
         cards.append(f'  <a href="{p["url"]}">{pic}</a>' if p['url'] else f'  {pic}')
     projects_block = '<p align="center">\n' + '\n'.join(cards) + '\n</p>'
 
@@ -810,23 +879,14 @@ def readme(data):
         note_lines.append(line)
     project_notes = '\n'.join(note_lines)
 
-    intro_pic = picture_block(
-        'intro',
-        '100%',
-        'Walid El Khoukh — AI & Data Engineer. Turning complex data into useful tools.',
-    )
-    header_pic = picture_block('projects-header', '100%', 'Projects: Unit 01 to 03')
+    header_pic = picture_block('projects-header', 'Projects: Unit 01 to 03', width='100%')
     telemetry_pic = picture_block(
         'terminal',
-        '100%',
         'GitHub telemetry: contributions, original public repositories, pull requests, longest contribution streak, source languages excluding notebooks and animated Breakout. Exact statistics and definitions below.',
+        width='100%',
     )
 
-    return f'''{intro_pic}
-
-<p align="center">
-{contact_links}
-</p>
+    return f'''{hero_row}
 
 {header_pic}
 
@@ -862,12 +922,6 @@ def main():
     data = refresh() if args.refresh else json.loads((ROOT / 'data/profile.json').read_text())
     validate(data)
     assets = ROOT / 'assets'
-    for theme in ('dark', 'light'):
-        t_suffix = '' if theme == 'dark' else '-light'
-        for contact in CONTACTS:
-            (assets / f'contact-{contact["slug"]}{t_suffix}.svg').write_text(
-                render_contact(contact, theme=theme)
-            )
     panels = (
         [('intro', 'intro'), ('projects-header', 'projects-header'), ('terminal', 'activity')]
         + [(f'project-{p["slug"]}', f'project-{p["slug"]}') for p in PROJECTS]
@@ -876,6 +930,10 @@ def main():
     for theme in ('dark', 'light'):
         t_suffix = '' if theme == 'dark' else '-light'
         for tier, suffix in tier_suffix.items():
+            for contact in CONTACTS:
+                (assets / f'contact-{contact["slug"]}{t_suffix}{suffix}.svg').write_text(
+                    render_contact(contact, tier=tier, theme=theme)
+                )
             for filename_base, panel in panels:
                 (assets / f'{filename_base}{t_suffix}{suffix}.svg').write_text(
                     render(data, tier=tier, panel=panel, theme=theme)

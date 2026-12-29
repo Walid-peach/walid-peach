@@ -21,9 +21,12 @@ class ProfileTests(unittest.TestCase):
                 for panel in panels:
                     svg = p.render(self.data, tier=tier, panel=panel, theme=theme)
                     root = ET.fromstring(svg)
+                    if panel == 'intro':
+                        self.assertNotIn('ONLINE', svg)
+                        self.assertNotIn('FOCUS', svg)
                     if panel == 'activity':
                         self.assertIn('prefers-reduced-motion', svg)
-                        self.assertIn('LONGEST RUN', svg)
+                        self.assertIn('LONGEST STREAK', svg)
                     for a in root.iter('{http://www.w3.org/2000/svg}animate'):
                         values = a.attrib['values'].split(';')
                         times = list(map(float, a.attrib['keyTimes'].split(';')))
@@ -31,6 +34,28 @@ class ProfileTests(unittest.TestCase):
                         self.assertEqual(times[0], 0)
                         self.assertEqual(times[-1], 1)
                         self.assertEqual(times, sorted(times))
+
+    def test_inline_hero_row_fits_desktop_and_compact(self):
+        for theme in ('dark', 'light'):
+            for tier, max_w in (('desktop', 831), ('compact', 610)):
+                intro_root = ET.fromstring(p.render(self.data, tier=tier, panel='intro', theme=theme))
+                intro_w = int(intro_root.attrib['width'])
+                intro_h = int(intro_root.attrib['height'])
+                total_w = intro_w
+                for contact in p.CONTACTS:
+                    c_root = ET.fromstring(p.render_contact(contact, tier=tier, theme=theme))
+                    self.assertEqual(int(c_root.attrib['height']), intro_h)
+                    total_w += int(c_root.attrib['width'])
+                self.assertLessEqual(total_w + 16, max_w)
+
+    def test_contact_keys_fit_single_mobile_row_both_themes(self):
+        for theme in ('dark', 'light'):
+            total_width = 0
+            for contact in p.CONTACTS:
+                root = ET.fromstring(p.render_contact(contact, tier='mobile', theme=theme))
+                self.assertEqual(int(root.attrib['height']), 30)
+                total_width += int(root.attrib['width'])
+            self.assertLessEqual(total_width + 16, 360)
 
     def test_dual_theme_palettes_differ(self):
         dark_svg = p.render(self.data, tier='desktop', panel='intro', theme='dark')
@@ -46,24 +71,13 @@ class ProfileTests(unittest.TestCase):
         self.assertIn('#E7402E', vidloom_svg)
         self.assertNotIn('#E7402E', prep_svg)
 
-    def test_contact_keys_fit_single_mobile_row_both_themes(self):
-        for theme in ('dark', 'light'):
-            total_width = 0
-            for contact in p.CONTACTS:
-                root = ET.fromstring(p.render_contact(contact, theme=theme))
-                self.assertEqual(int(root.attrib['height']), 30)
-                total_width += int(root.attrib['width'])
-            self.assertLessEqual(total_width + 16, 360)
-
-    def test_readme_is_fluid_dual_theme_with_vidloom(self):
+    def test_readme_is_fluid_dual_theme_with_inline_contacts(self):
         md = p.readme(self.data)
         self.assertIn('width="100%"', md)
         self.assertIn('width="32.2%"', md)
         self.assertIn('(prefers-color-scheme: light)', md)
-        self.assertIn('(prefers-color-scheme: light) and (max-width: 640px)', md)
-        self.assertIn('(prefers-color-scheme: light) and (max-width: 1012px)', md)
-        self.assertIn('intro-light.svg', md)
-        self.assertIn('contact-portfolio-light.svg', md)
+        self.assertIn('contact-portfolio-compact.svg', md)
+        self.assertIn('contact-portfolio-light-mobile.svg', md)
         self.assertIn('project-vidloom-light.svg', md)
         self.assertNotIn('wootd', md)
         self.assertIn('longest contribution streak', md)

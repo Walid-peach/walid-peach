@@ -1,16 +1,8 @@
-<picture>
-  <source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/intro-light-mobile.svg">
-  <source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/intro-light-compact.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/intro-light.svg">
-  <source media="(max-width: 640px)" srcset="./assets/intro-mobile.svg">
-  <source media="(max-width: 1012px)" srcset="./assets/intro-compact.svg">
-  <img src="./assets/intro.svg" width="100%" alt="Walid El Khoukh — AI &amp; Data Engineer. Turning complex data into useful tools.">
-</picture>
-
 <p align="center">
-  <a href="https://walidelkhoukh.com"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/contact-portfolio-light.svg"><img src="./assets/contact-portfolio.svg" width="116" height="30" alt="Portfolio"></picture></a>
-  <a href="https://www.linkedin.com/in/walid-elkhoukh"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/contact-linkedin-light.svg"><img src="./assets/contact-linkedin.svg" width="108" height="30" alt="LinkedIn"></picture></a>
-  <a href="mailto:contact@walidelkhoukh.com"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/contact-email-light.svg"><img src="./assets/contact-email.svg" width="74" height="30" alt="Email"></picture></a>
+  <picture><source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/intro-light-mobile.svg"><source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/intro-light-compact.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/intro-light.svg"><source media="(max-width: 640px)" srcset="./assets/intro-mobile.svg"><source media="(max-width: 1012px)" srcset="./assets/intro-compact.svg"><img src="./assets/intro.svg" alt="Walid El Khoukh — AI &amp; Data Engineer. Turning complex data into useful tools."></picture>
+  <a href="https://walidelkhoukh.com"><picture><source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/contact-portfolio-light-mobile.svg"><source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/contact-portfolio-light-compact.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/contact-portfolio-light.svg"><source media="(max-width: 640px)" srcset="./assets/contact-portfolio-mobile.svg"><source media="(max-width: 1012px)" srcset="./assets/contact-portfolio-compact.svg"><img src="./assets/contact-portfolio.svg" alt="Portfolio"></picture></a>
+  <a href="https://www.linkedin.com/in/walid-elkhoukh"><picture><source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/contact-linkedin-light-mobile.svg"><source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/contact-linkedin-light-compact.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/contact-linkedin-light.svg"><source media="(max-width: 640px)" srcset="./assets/contact-linkedin-mobile.svg"><source media="(max-width: 1012px)" srcset="./assets/contact-linkedin-compact.svg"><img src="./assets/contact-linkedin.svg" alt="LinkedIn"></picture></a>
+  <a href="mailto:contact@walidelkhoukh.com"><picture><source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/contact-email-light-mobile.svg"><source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/contact-email-light-compact.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/contact-email-light.svg"><source media="(max-width: 640px)" srcset="./assets/contact-email-mobile.svg"><source media="(max-width: 1012px)" srcset="./assets/contact-email-compact.svg"><img src="./assets/contact-email.svg" alt="Email"></picture></a>
 </p>
 
 <picture>
