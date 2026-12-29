@@ -1,22 +1,40 @@
+<picture>
+  <source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/intro-light-mobile.svg">
+  <source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/intro-light-compact.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/intro-light.svg">
+  <source media="(max-width: 640px)" srcset="./assets/intro-mobile.svg">
+  <source media="(max-width: 1012px)" srcset="./assets/intro-compact.svg">
+  <img src="./assets/intro.svg" width="100%" alt="Walid El Khoukh — AI &amp; Data Engineer. Turning complex data into useful tools.">
+</picture>
+
 <p align="center">
-  <a href="https://walidelkhoukh.com"><img src="./assets/contact-portfolio.svg" width="172" height="47" alt="Portfolio"></a>
-  <a href="https://www.linkedin.com/in/walid-elkhoukh"><img src="./assets/contact-linkedin.svg" width="159" height="47" alt="LinkedIn"></a>
-  <a href="mailto:contact@walidelkhoukh.com"><img src="./assets/contact-email.svg" width="127" height="47" alt="Email"></a>
+  <a href="https://walidelkhoukh.com"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/contact-portfolio-light.svg"><img src="./assets/contact-portfolio.svg" width="116" height="30" alt="Portfolio"></picture></a>
+  <a href="https://www.linkedin.com/in/walid-elkhoukh"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/contact-linkedin-light.svg"><img src="./assets/contact-linkedin.svg" width="108" height="30" alt="LinkedIn"></picture></a>
+  <a href="mailto:contact@walidelkhoukh.com"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/contact-email-light.svg"><img src="./assets/contact-email.svg" width="74" height="30" alt="Email"></picture></a>
 </p>
 
 <picture>
-  <source media="(max-width: 640px)" srcset="./assets/intro-mobile.svg">
-  <img src="./assets/intro.svg" width="940" alt="Walid El Khoukh — AI &amp; Data Engineer. Turning complex data into useful tools.">
+  <source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/projects-header-light-mobile.svg">
+  <source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/projects-header-light-compact.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/projects-header-light.svg">
+  <source media="(max-width: 640px)" srcset="./assets/projects-header-mobile.svg">
+  <source media="(max-width: 1012px)" srcset="./assets/projects-header-compact.svg">
+  <img src="./assets/projects-header.svg" width="100%" alt="Projects: Unit 01 to 03">
 </picture>
-<br><br>
+
+<p align="center">
+  <a href="https://mon-elu.vercel.app/"><picture><source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/project-monelu-light-mobile.svg"><source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/project-monelu-light-compact.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/project-monelu-light.svg"><source media="(max-width: 640px)" srcset="./assets/project-monelu-mobile.svg"><source media="(max-width: 1012px)" srcset="./assets/project-monelu-compact.svg"><img src="./assets/project-monelu.svg" width="32.2%" alt="01 MonÉlu — Civic data and AI (Live demo)"></picture></a>
+  <picture><source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/project-vidloom-light-mobile.svg"><source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/project-vidloom-light-compact.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/project-vidloom-light.svg"><source media="(max-width: 640px)" srcset="./assets/project-vidloom-mobile.svg"><source media="(max-width: 1012px)" srcset="./assets/project-vidloom-compact.svg"><img src="./assets/project-vidloom.svg" width="32.2%" alt="02 VidLoom — Local video and voice studio"></picture>
+  <a href="https://walid-peach.github.io/interview-prep/"><picture><source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/project-interview-prep-light-mobile.svg"><source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/project-interview-prep-light-compact.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/project-interview-prep-light.svg"><source media="(max-width: 640px)" srcset="./assets/project-interview-prep-mobile.svg"><source media="(max-width: 1012px)" srcset="./assets/project-interview-prep-compact.svg"><img src="./assets/project-interview-prep.svg" width="32.2%" alt="03 Interview Prep — Data engineering flashcards (Live demo)"></picture></a>
+</p>
+
 <picture>
-  <source media="(max-width: 640px)" srcset="./assets/projects-mobile.svg">
-  <img src="./assets/projects.svg" width="940" alt="Projects: MonÉlu — civic data and AI; Agentarium — agent tooling; Interview Prep — learning tools. Links in text version below.">
-</picture>
-<br><br>
-<picture>
+  <source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/terminal-light-mobile.svg">
+  <source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/terminal-light-compact.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/terminal-light.svg">
   <source media="(max-width: 640px)" srcset="./assets/terminal-mobile.svg">
-  <img src="./assets/terminal.svg" width="940" alt="GitHub telemetry: contributions, repositories, pull requests, current contribution streak, source languages excluding notebooks and animated Breakout. Exact statistics and definitions below.">
+  <source media="(max-width: 1012px)" srcset="./assets/terminal-compact.svg">
+  <img src="./assets/terminal.svg" width="100%" alt="GitHub telemetry: contributions, original public repositories, pull requests, longest contribution streak, source languages excluding notebooks and animated Breakout. Exact statistics and definitions below.">
 </picture>
 
 <details>
@@ -26,15 +44,15 @@
 
 Turning complex data into useful tools.
 
-- [MonÉlu](https://mon-elu.vercel.app/) — civic data & AI · [source](https://github.com/Walid-peach/MonElu)
-- Agentarium — agent tooling. No public demo linked yet.
-- [Interview Prep](https://walid-peach.github.io/interview-prep/) — learning tools · [source](https://github.com/Walid-peach/interview-prep)
+- [Monélu](https://mon-elu.vercel.app/) — civic data & AI · [source](https://github.com/Walid-peach/MonElu)
+- VidLoom — local video & voice studio. Private repo, no public link yet.
+- [Interview Prep](https://walid-peach.github.io/interview-prep/) — data engineering flashcards · [source](https://github.com/Walid-peach/interview-prep)
 
-**Snapshot: 2026-12-29 UTC.** 3,775 contributions in GitHub's rolling-year calendar; 18 public, owned, non-fork repositories; 547 public pull requests authored, all time; **1 day contribution streak**.
+**Snapshot: 2026-12-29 UTC.** 3,775 contributions in GitHub's rolling-year calendar; 18 public, owned, non-fork repositories; 547 public pull requests authored, all time; **180 day longest contribution streak**.
 
-The streak counts consecutive days with GitHub contributions, including commits, pull requests and other qualifying activity; it does not count pushes specifically. A day without activity breaks the streak, except that the snapshot day has until its end to qualify. The streak is calculated from the available rolling-year calendar at each daily refresh.
+The longest streak counts the longest consecutive run of days with GitHub contributions in the rolling-year calendar, including commits, pull requests and other qualifying activity; it does not count pushes specifically. It is recalculated from the available rolling-year calendar at each daily refresh.
 
-Language proportions measure source bytes across public, owned, non-fork repositories, excluding Jupyter notebooks from both the donut chart and its percentages. They are not proficiency ratings. Breakout auto-plays over the calendar; cells disappear when hit and reset each loop. It is an animation, not an interactive game. Reduced-motion preferences show a static calendar.
+Language proportions measure source bytes across public, owned, non-fork repositories, excluding Jupyter notebooks from both the LED meter and its percentages. They are not proficiency ratings. Breakout auto-plays over the calendar; cells disappear when hit and reset each loop. It is an animation, not an interactive game. Reduced-motion preferences show a static calendar.
 
 [Portfolio](https://walidelkhoukh.com) · [LinkedIn](https://www.linkedin.com/in/walid-elkhoukh) · [Email](mailto:contact@walidelkhoukh.com)
 

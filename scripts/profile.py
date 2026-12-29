@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a dependency-free terminal README and simulated contribution Breakout."""
+"""Render a dependency-free dual-theme Industrial Hardware Telemetry README and Breakout simulation."""
 import argparse
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
@@ -12,21 +12,166 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 USER = 'Walid-peach'
-CORAL = '#ff8b7b'
-BG = '#171c22'
-WHITE = '#e6edf3'
-MUTED = '#a6b0bc'
-LINE = '#424c58'
+
+# Dual Industrial Hardware Palettes — Dark Graphite + Light Braun / OP-1 Matte Aluminum
+THEMES = {
+    'dark': {
+        'chassis': '#15181e',
+        'well': '#0c0f14',
+        'key': '#1b1f27',
+        'border': '#2b313c',
+        'border_well': '#222833',
+        'hairline': '#232934',
+        'hairline_well': '#1a1f28',
+        'kpi_divider': '#191e27',
+        'top_shine': '#ffffff',
+        'top_shine_opacity': '0.06',
+        'ink': '#eef2f6',
+        'muted': '#95a0ae',
+        'dim': '#646f7e',
+        'subtle': '#46505e',
+        'coral': '#ff6b57',
+        'led_off': '#1d222b',
+        'brick_empty': '#1b2029',
+        'brick_shades': ('#693433', '#9f4742', '#d45a4c', '#ff6b57'),
+        'lang_colors': ('#ff6b57', '#eef2f6', '#a4b0be', '#5e6a7a'),
+        'logo_stroke': None,
+    },
+    'light': {
+        'chassis': '#f4f3ee',
+        'well': '#eae8e1',
+        'key': '#faf9f5',
+        'border': '#d5d2c8',
+        'border_well': '#dcd9cf',
+        'hairline': '#e2dfd7',
+        'hairline_well': '#dedbd2',
+        'kpi_divider': '#dcd9cf',
+        'top_shine': '#ffffff',
+        'top_shine_opacity': '0.80',
+        'ink': '#16181d',
+        'muted': '#4e5662',
+        'dim': '#6c7480',
+        'subtle': '#87909c',
+        'coral': '#e6503c',
+        'led_off': '#d8d5cc',
+        'brick_empty': '#dcd9d0',
+        'brick_shades': ('#efb4a8', '#ea8c7a', '#e86c57', '#e6503c'),
+        'lang_colors': ('#e6503c', '#1e232b', '#6c7684', '#a4acb7'),
+        'logo_stroke': '#dcd9cf',
+    },
+}
+
+WIDTHS = {'desktop': 820, 'compact': 600, 'mobile': 380}
+
+FONT_SANS = '-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,&quot;Helvetica Neue&quot;,Arial,sans-serif'
+FONT_MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,&quot;Liberation Mono&quot;,monospace'
+
+PROJECTS = [
+    {
+        'slug': 'monelu',
+        'unit': '01',
+        'title': 'MONÉLU',
+        'pad_lines': ('MONÉLU',),
+        'pad_sub': 'Civic AI',
+        'subtitle': 'Civic data & AI',
+        'tag': 'LIVE',
+        'tag_accent': True,
+        'url': 'https://mon-elu.vercel.app/',
+        'repo': 'https://github.com/Walid-peach/MonElu',
+        'logo': 'monelu',
+        'alt': '01 MonÉlu — Civic data and AI (Live demo)',
+        'notes': 'civic data & AI',
+    },
+    {
+        'slug': 'vidloom',
+        'unit': '02',
+        'title': 'VIDLOOM',
+        'pad_lines': ('VIDLOOM',),
+        'pad_sub': 'Video AI',
+        'subtitle': 'Video & voice studio',
+        'tag': 'STUDIO',
+        'tag_accent': False,
+        'url': None,
+        'repo': None,
+        'logo': 'vidloom',
+        'alt': '02 VidLoom — Local video and voice studio',
+        'notes': 'local video & voice studio. Private repo, no public link yet.',
+    },
+    {
+        'slug': 'interview-prep',
+        'unit': '03',
+        'title': 'INTERVIEW PREP',
+        'pad_lines': ('INTERVIEW', 'PREP'),
+        'pad_sub': 'DE cards',
+        'subtitle': 'DE study flashcards',
+        'tag': 'LIVE',
+        'tag_accent': True,
+        'url': 'https://walid-peach.github.io/interview-prep/',
+        'repo': 'https://github.com/Walid-peach/interview-prep',
+        'logo': None,
+        'alt': '03 Interview Prep — Data engineering flashcards (Live demo)',
+        'notes': 'data engineering flashcards',
+    },
+]
+
+CONTACTS = [
+    {
+        'slug': 'portfolio',
+        'label': 'PORTFOLIO',
+        'url': 'https://walidelkhoukh.com',
+        'width': 116,
+        'arrow': True,
+        'alt': 'Portfolio',
+    },
+    {
+        'slug': 'linkedin',
+        'label': 'LINKEDIN',
+        'url': 'https://www.linkedin.com/in/walid-elkhoukh',
+        'width': 108,
+        'arrow': True,
+        'alt': 'LinkedIn',
+    },
+    {
+        'slug': 'email',
+        'label': 'EMAIL',
+        'url': 'mailto:contact@walidelkhoukh.com',
+        'width': 74,
+        'arrow': False,
+        'alt': 'Email',
+    },
+]
+
+# 5x7 dot-matrix vector bitmap glyphs (Nothing / TE hardware display typography)
+DOT_GLYPHS = {
+    '0': ('01110', '10001', '10011', '10101', '11001', '10001', '01110'),
+    '1': ('00100', '01100', '00100', '00100', '00100', '00100', '01110'),
+    '2': ('01110', '10001', '00001', '00110', '01000', '10000', '11111'),
+    '3': ('01110', '10001', '00001', '00110', '00001', '10001', '01110'),
+    '4': ('00010', '00110', '01010', '10010', '11111', '00010', '00010'),
+    '5': ('11111', '10000', '11110', '00001', '00001', '10001', '01110'),
+    '6': ('01110', '10000', '11110', '10001', '10001', '10001', '01110'),
+    '7': ('11111', '00001', '00010', '00100', '01000', '01000', '01000'),
+    '8': ('01110', '10001', '10001', '01110', '10001', '10001', '01110'),
+    '9': ('01110', '10001', '10001', '01111', '00001', '00010', '01100'),
+    ',': ('00', '00', '00', '00', '01', '01', '10'),
+    'D': ('11110', '10001', '10001', '10001', '10001', '10001', '11110'),
+    'K': ('10001', '10010', '10100', '11000', '10100', '10010', '10001'),
+}
 
 
 def graphql(query):
     token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
     if not token:
         raise RuntimeError('Set GH_TOKEN to refresh; cached rendering needs no token.')
-    req = urllib.request.Request('https://api.github.com/graphql',
-        data=json.dumps({'query': query}).encode(), headers={
-            'Authorization': f'Bearer {token}', 'Content-Type': 'application/json',
-            'User-Agent': 'quiet-terminal-profile'})
+    req = urllib.request.Request(
+        'https://api.github.com/graphql',
+        data=json.dumps({'query': query}).encode(),
+        headers={
+            'Authorization': f'Bearer {token}',
+            'Content-Type': 'application/json',
+            'User-Agent': 'hardware-telemetry-profile',
+        },
+    )
     with urllib.request.urlopen(req, timeout=45) as response:
         result = json.load(response)
     if result.get('errors'):
@@ -35,33 +180,39 @@ def graphql(query):
 
 
 def refresh():
-    # Only public, owned, non-fork repositories; paginate before aggregating.
     cursor = None
     repos = []
     while True:
         after = ',after:' + json.dumps(cursor) if cursor else ''
-        result = graphql('query { user(login:"' + USER + '") { repositories('
+        result = graphql(
+            'query { user(login:"' + USER + '") { repositories('
             'first:100,privacy:PUBLIC,ownerAffiliations:OWNER,isFork:false' + after +
             ') { pageInfo { hasNextPage endCursor } nodes { languages(first:100) '
-            '{ edges { size node { name } } } } } } }')['user']['repositories']
+            '{ edges { size node { name } } } } } } }'
+        )['user']['repositories']
         repos.extend(result['nodes'])
         if not result['pageInfo']['hasNextPage']:
             break
         cursor = result['pageInfo']['endCursor']
-    result = graphql('query { user(login:"' + USER + '") { contributionsCollection '
+    result = graphql(
+        'query { user(login:"' + USER + '") { contributionsCollection '
         '{ contributionCalendar { totalContributions weeks { contributionDays '
         '{ date contributionCount weekday } } } } } search(query:"author:' + USER +
-        ' is:pr is:public",type:ISSUE,first:1) { issueCount } }')
+        ' is:pr is:public",type:ISSUE,first:1) { issueCount } }'
+    )
     calendar = result['user']['contributionsCollection']['contributionCalendar']
     languages = Counter()
     for repo in repos:
         for edge in repo['languages']['edges']:
             languages[edge['node']['name']] += edge['size']
-    data = {'updated': datetime.now(timezone.utc).strftime('%Y-%m-%d'),
+    data = {
+        'updated': datetime.now(timezone.utc).strftime('%Y-%m-%d'),
         'contributions': calendar['totalContributions'],
         'public_repositories': len(repos),
         'public_pull_requests': result['search']['issueCount'],
-        'languages': dict(languages.most_common()), 'weeks': calendar['weeks']}
+        'languages': dict(languages.most_common()),
+        'weeks': calendar['weeks'],
+    }
     validate(data)
     path = ROOT / 'data/profile.json'
     temp = path.with_suffix('.tmp')
@@ -82,36 +233,33 @@ def validate(data):
                 raise ValueError('Invalid contribution day')
 
 
-def current_streak(data):
-    """Consecutive active calendar days; an unfinished snapshot day has grace."""
-    counts = {d['date']: d['contributionCount']
-              for week in data['weeks'] for d in week['contributionDays']}
-    day = date.fromisoformat(data['updated'])
-    if not counts.get(day.isoformat(), 0):
-        day -= timedelta(days=1)
-    streak = 0
-    while counts.get(day.isoformat(), 0) > 0:
-        streak += 1
-        day -= timedelta(days=1)
-    return streak
-
-
-def text(x, y, value, size=23, color=WHITE, extra=''):
-    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" {extra}>{escape(str(value))}</text>'
-
-
-def command(x, y, value, size=23):
-    return text(x, y, '$', size, CORAL) + text(x + size * 1.25, y, value, size, MUTED)
-
-
-def rule(x1, y1, x2, y2):
-    return f'<path d="M{x1} {y1}H{x2}" stroke="{LINE}"/>' if y1 == y2 else f'<path d="M{x1} {y1}V{y2}" stroke="{LINE}"/>'
+def longest_streak(data):
+    """Longest consecutive run of active contribution days in the rolling calendar."""
+    counts = {
+        date.fromisoformat(d['date']): d['contributionCount']
+        for week in data['weeks']
+        for d in week['contributionDays']
+    }
+    best = 0
+    run = 0
+    prev = None
+    for day in sorted(counts):
+        if counts[day] > 0:
+            run = run + 1 if prev is not None and day == prev + timedelta(days=1) else 1
+            if run > best:
+                best = run
+            prev = day
+        else:
+            run = 0
+            prev = None
+    return best
 
 
 def language_parts(languages):
     ranked = sorted(
         ((name, size) for name, size in languages.items() if name != 'Jupyter Notebook'),
-        key=lambda pair: (-pair[1], pair[0]))
+        key=lambda pair: (-pair[1], pair[0]),
+    )
     parts = ranked[:3]
     other = sum(value for _, value in ranked[3:])
     if other:
@@ -119,41 +267,129 @@ def language_parts(languages):
     return parts
 
 
-def language_donut(data, x, y, width, font=16):
-    parts = language_parts(data['languages'])
-    total = sum(value for _, value in parts)
-    if not total:
-        return text(x, y, 'No language data', font, MUTED)
-    out = text(x, y, 'source languages', font, MUTED)
-    radius = 48 if font < 20 else 56
-    stroke = 13 if font < 20 else 16
-    cx, cy = x + radius, y + 24 + radius
-    ring_radius = radius - stroke / 2
-    circumference = 2 * math.pi * ring_radius
-    offset = 0
-    colors = [CORAL, '#87939f', '#c7ced6', '#4c5663']
-    for i, (name, value) in enumerate(parts):
-        length = circumference * value / total
-        out += (f'<circle cx="{cx}" cy="{cy}" r="{ring_radius}" fill="none" '
-            f'stroke="{colors[i]}" stroke-width="{stroke}" '
-            f'stroke-dasharray="{length:.4f} {circumference-length:.4f}" '
-            f'stroke-dashoffset="{-offset:.4f}" transform="rotate(-90 {cx} {cy})">'
-            f'<title>{escape(name)}: {value / total:.1%} of source bytes</title></circle>')
-        offset += length
-        ly = y + 41 + i * (24 if font < 20 else 28)
-        lx = x + radius * 2 + 20
-        out += f'<circle cx="{lx}" cy="{ly-5}" r="3" fill="{colors[i]}"/>'
-        out += text(lx+10, ly, name, font-2, MUTED)
-        out += text(x+width, ly, f'{value / total:.0%}', font-2, MUTED, 'text-anchor="end"')
+def svg_open(w, h, title, reduced_motion=True):
+    style = (
+        f'.mono{{font-family:{FONT_MONO};font-weight:400}}'
+        f'.sans{{font-family:{FONT_SANS};font-weight:700}}'
+    )
+    if reduced_motion:
+        style += '.still{display:none}@media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}'
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+        f'viewBox="0 0 {w} {h}" role="img"><title>{escape(title)}</title>'
+        f'<style>{style}</style>'
+    )
+
+
+def text_el(x, y, value, size=12, color='#eef2f6', cls='mono', extra=''):
+    extra_attr = f' {extra}' if extra else ''
+    return (
+        f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" '
+        f'class="{cls}"{extra_attr}>{escape(str(value))}</text>'
+    )
+
+
+def rule(x1, y1, x2, y2, color):
+    if y1 == y2:
+        return f'<path d="M{x1} {y1}H{x2}" stroke="{color}" stroke-width="1"/>'
+    return f'<path d="M{x1} {y1}V{y2}" stroke="{color}" stroke-width="1"/>'
+
+
+def led_dot(cx, cy, r=2.6, color='#ff6b57', glow=True):
+    out = ''
+    if glow:
+        out += f'<circle cx="{cx}" cy="{cy}" r="{r * 2.2:.1f}" fill="{color}" opacity="0.22"/>'
+    out += f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{color}"/>'
     return out
 
 
+def chassis(t, w, h, rx=10):
+    return (
+        f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="{rx}" '
+        f'fill="{t["chassis"]}" stroke="{t["border"]}" stroke-width="1"/>'
+        f'<path d="M{rx} 1.5H{w - rx}" stroke="{t["top_shine"]}" stroke-opacity="{t["top_shine_opacity"]}" stroke-width="1"/>'
+    )
+
+
+def well(t, x, y, w, h, rx=7):
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" '
+        f'fill="{t["well"]}" stroke="{t["border_well"]}" stroke-width="1"/>'
+    )
+
+
+def project_logo_svg(logo, x, y, size=18, stroke=None):
+    """Inline vector project logos extracted from the project repos."""
+    s = size / 100.0
+    if logo == 'vidloom':
+        clip_id = f'vl-clip-{int(x)}-{int(y)}-{int(size)}'
+        return (
+            f'<g transform="translate({x:.1f} {y:.1f}) scale({s:.4f})">'
+            f'<defs><clipPath id="{clip_id}">'
+            f'<path d="M 27.30 25.20 C 27.30 19.75 30.82 17.70 35.42 20.38 '
+            f'L 75.77 44.27 C 81.46 47.61 81.46 52.39 75.77 55.73 '
+            f'L 35.42 79.62 C 30.82 82.30 27.30 80.25 27.30 74.80 Z"/>'
+            f'</clipPath></defs>'
+            f'<rect x="2" y="2" width="96" height="96" rx="22" fill="#E7402E"/>'
+            f'<line x1="11.5" y1="50" x2="87.2" y2="50" stroke="#FFF9EF" stroke-width="3.6" stroke-linecap="round"/>'
+            f'<path fill="#FFF9EF" d="M 27.30 25.20 C 27.30 19.75 30.82 17.70 35.42 20.38 '
+            f'L 75.77 44.27 C 81.46 47.61 81.46 52.39 75.77 55.73 '
+            f'L 35.42 79.62 C 30.82 82.30 27.30 80.25 27.30 74.80 Z"/>'
+            f'<g clip-path="url(#{clip_id})">'
+            f'<path fill="none" stroke="#E7402E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" '
+            f'd="M 25 50 C 26 50 28 50 30 48.6 C 32 47 34 52 36 55 C 38 59 40 50 43.2 35.6 '
+            f'C 45 42 47 63 48.6 63.8 C 50.5 64.5 52.5 43 54.4 41.9 C 56.4 41 58.5 52.5 61 52.5 '
+            f'C 63.5 52.5 64 50 67 50 L 82.5 50"/>'
+            f'</g></g>'
+        )
+    if logo == 'monelu':
+        border_attr = f' stroke="{stroke}" stroke-width="4"' if stroke else ''
+        return (
+            f'<g transform="translate({x:.1f} {y:.1f}) scale({s:.4f})">'
+            f'<rect x="2" y="2" width="96" height="96" rx="22" fill="#FAF8F3"{border_attr}/>'
+            f'<polygon points="62,32 72,20 86,20 75,32" fill="#C92A2A"/>'
+            f'<path fill="none" stroke="#15284C" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" '
+            f'd="M 16 74 V 38 L 36 57 L 55 38 V 74 M 55 38 H 84 M 55 56 H 80 M 55 74 H 84"/>'
+            f'</g>'
+        )
+    return ''
+
+
+def dot_matrix_text(x, y, value, pitch=3.8, dot=2.6, color='#eef2f6', accent_suffix='', accent_color='#ff6b57'):
+    out = []
+    cursor_x = float(x)
+    text_str = str(value)
+    accent_start = (
+        len(text_str) - len(accent_suffix)
+        if accent_suffix and text_str.endswith(accent_suffix)
+        else len(text_str)
+    )
+    rx = round(dot * 0.32, 2)
+    for idx, ch in enumerate(text_str):
+        glyph = DOT_GLYPHS.get(ch)
+        if not glyph:
+            cursor_x += 3 * pitch
+            continue
+        fill = accent_color if idx >= accent_start else color
+        cols = len(glyph[0])
+        for row_i, row in enumerate(glyph):
+            for col_i, bit in enumerate(row):
+                if bit == '1':
+                    dx = cursor_x + col_i * pitch
+                    dy = y + row_i * pitch
+                    out.append(
+                        f'<rect x="{dx:.1f}" y="{dy:.1f}" width="{dot:.1f}" '
+                        f'height="{dot:.1f}" rx="{rx}" fill="{fill}"/>'
+                    )
+        cursor_x += (cols + 1.4) * pitch
+    return ''.join(out), cursor_x - 1.4 * pitch
+
+
 def simulate(bricks, width, height, seconds=30, fps=24):
-    """Auto-play physics. Every disappearing brick corresponds to a collision."""
-    x, y = width * .44, height * .67
-    vx, vy = width * .37, -height * .71
-    radius, paddle_width = 4, width * .12
-    paddle_y = height - 22
+    x, y = width * 0.44, height * 0.67
+    vx, vy = width * 0.37, -height * 0.71
+    radius, paddle_width = 3.2, width * 0.13
+    paddle_y = height - 13
     alive = {i for i, b in enumerate(bricks) if b['count'] > 0}
     hits, frames = {}, []
     for frame in range(int(seconds * fps) + 1):
@@ -173,7 +409,10 @@ def simulate(bricks, width, height, seconds=30, fps=24):
             y, vy = paddle_y - radius, -abs(vy)
         for i in sorted(alive):
             b = bricks[i]
-            if b['x'] - radius <= x <= b['x'] + b['size'] + radius and b['y'] - radius <= y <= b['y'] + b['size'] + radius:
+            if (
+                b['x'] - radius <= x <= b['x'] + b['size'] + radius
+                and b['y'] - radius <= y <= b['y'] + b['size'] + radius
+            ):
                 alive.remove(i)
                 hits[i] = (frame + 1) / fps
                 if old_y < b['y'] or old_y > b['y'] + b['size']:
@@ -184,122 +423,416 @@ def simulate(bricks, width, height, seconds=30, fps=24):
     return frames, hits, paddle_width, paddle_y
 
 
-def breakout(data, x, y, width, height, animated=True):
+def breakout(data, x, y, width, height, animated=True, theme='dark'):
+    t = THEMES[theme]
     weeks = data['weeks']
     pitch = width / len(weeks)
-    size = pitch * .70
+    size = pitch * 0.70
     counts = [d['contributionCount'] for w in weeks for d in w['contributionDays']]
     peak = max(counts, default=1) or 1
     bricks = []
     for col, week in enumerate(weeks):
         for day in week['contributionDays']:
-            bricks.append({'x': col*pitch, 'y': day['weekday']*pitch, 'size': size,
-                'count': day['contributionCount'], 'date': day['date']})
+            bricks.append({
+                'x': col * pitch,
+                'y': day['weekday'] * pitch,
+                'size': size,
+                'count': day['contributionCount'],
+                'date': day['date'],
+            })
     frames, hits, pw, py = simulate(bricks, width, height)
-    out = f'<g transform="translate({x} {y})">'
-    shades = ['#713f40', '#ad6059', '#d5786c', CORAL]
+    out = [f'<g transform="translate({x} {y})">']
+    shades = t['brick_shades']
     for i, b in enumerate(bricks):
-        color = '#303943' if not b['count'] else shades[min(3, int(math.log1p(b['count']) / math.log1p(peak) * 3))]
-        out += f'<rect class="brick" x="{b["x"]:.2f}" y="{b["y"]:.2f}" width="{size:.2f}" height="{size:.2f}" rx="1.5" fill="{color}"><title>{b["date"]}: {b["count"]} contributions</title>'
+        color = (
+            t['brick_empty']
+            if not b['count']
+            else shades[min(3, int(math.log1p(b['count']) / math.log1p(peak) * 3))]
+        )
+        rect = (
+            f'<rect class="brick" x="{b["x"]:.2f}" y="{b["y"]:.2f}" '
+            f'width="{size:.2f}" height="{size:.2f}" rx="1.1" fill="{color}">'
+            f'<title>{b["date"]}: {b["count"]} contributions</title>'
+        )
         if animated and i in hits:
-            t = hits[i] / 32
-            out += f'<animate attributeName="opacity" values="1;0;0" keyTimes="0;{t:.6f};1" calcMode="discrete" dur="32s" repeatCount="indefinite"/>'
-        out += '</rect>'
-    # 30 seconds play, 2 seconds hold, then restore the actual calendar.
+            hit_t = hits[i] / 32
+            rect += (
+                f'<animate attributeName="opacity" values="1;0;0" '
+                f'keyTimes="0;{hit_t:.6f};1" calcMode="discrete" dur="32s" repeatCount="indefinite"/>'
+            )
+        rect += '</rect>'
+        out.append(rect)
+
     def anim(attr, values):
         vals = ';'.join(f'{v:.2f}' for v in values + [values[-1]])
-        times = ';'.join(f'{i/24/32:.6f}' for i in range(len(values))) + ';1'
-        return f'<animate attributeName="{attr}" values="{vals}" keyTimes="{times}" dur="32s" repeatCount="indefinite"/>' if animated else ''
-    out += f'<circle cx="{frames[0][0]:.2f}" cy="{frames[0][1]:.2f}" r="4" fill="{CORAL}">'
-    out += anim('cx', [f[0] for f in frames]) + anim('cy', [f[1] for f in frames]) + '</circle>'
-    out += f'<rect x="{frames[0][2]:.2f}" y="{py}" width="{pw}" height="8" rx="4" fill="{CORAL}">'
-    out += anim('x', [f[2] for f in frames]) + '</rect></g>'
-    return out
+        times = ';'.join(f'{i / 24 / 32:.6f}' for i in range(len(values))) + ';1'
+        return (
+            f'<animate attributeName="{attr}" values="{vals}" keyTimes="{times}" '
+            f'dur="32s" repeatCount="indefinite"/>'
+            if animated
+            else ''
+        )
+
+    out.append(
+        f'<circle cx="{frames[0][0]:.2f}" cy="{frames[0][1]:.2f}" r="3.2" fill="{t["coral"]}">'
+        + anim('cx', [f[0] for f in frames])
+        + anim('cy', [f[1] for f in frames])
+        + '</circle>'
+    )
+    out.append(
+        f'<rect x="{frames[0][2]:.2f}" y="{py:.2f}" width="{pw:.2f}" height="5.5" rx="2.75" fill="{t["coral"]}">'
+        + anim('x', [f[2] for f in frames])
+        + '</rect></g>'
+    )
+    return ''.join(out)
 
 
-def render(data, mobile=False, animated=True, panel='activity'):
-    w = 640 if mobile else 940
-    h = {'intro': 324, 'projects': 350 if mobile else 318,
-         'activity': 790 if mobile else 520}[panel]
-    x = 32
-    label = {'intro':'about.sh', 'projects':'projects.sh', 'activity':'activity.sh'}[panel]
-    out = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img"><title>{label}</title>'
-    out += '<style>text{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-weight:400}.still{display:none}@media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}</style>'
-    out += f'<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12" fill="{BG}" stroke="{LINE}" stroke-width="1.5"/>'
-    for i,c in enumerate([CORAL, '#87909c', '#59636e']):
-        out += f'<circle cx="{38+i*30}" cy="29" r="8" fill="{c}"/>'
-    out += text(144,37,label,21) + rule(1,55,w-1,55)
-    def heading(xx, yy, value, size=25):
-        return text(xx, yy, '$ '+value, size, CORAL)
-    if panel == 'intro':
-        out += heading(x,110,'whoami')
-        out += text(x,172,'Walid El Khoukh',34)
-        out += text(x,222,'AI & Data Engineer',29)
-        if mobile:
-            out += text(x,266,'Turning complex data into',23,MUTED)
-            out += text(x,297,'useful tools.',23,MUTED)
-        else:
-            out += text(x,276,'Turning complex data into useful tools.',27,MUTED)
-    elif panel == 'projects':
-        out += heading(x,110,'ls project')
-        for i,(name,desc) in enumerate([('MonÉlu','civic data & AI'),('Agentarium','agent tooling'),('Interview Prep','learning tools')]):
-            yy = 166+i*(67 if mobile else 49)
-            out += text(x,yy,name,27)
-            out += text(x+18 if mobile else 396, yy+27 if mobile else yy,desc,21 if mobile else 26,MUTED)
+def render_contact(contact, theme='dark'):
+    t = THEMES[theme]
+    w = contact['width']
+    h = 30
+    suffix = ' ↗' if contact['arrow'] else ''
+    out = svg_open(w, h, contact['alt'], reduced_motion=False)
+    out += (
+        f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="6" '
+        f'fill="{t["key"]}" stroke="{t["border"]}" stroke-width="1"/>'
+        f'<path d="M6 1.5H{w - 6}" stroke="{t["top_shine"]}" stroke-opacity="{t["top_shine_opacity"]}" stroke-width="1"/>'
+    )
+    out += f'<circle cx="13" cy="{h / 2:.1f}" r="2.2" fill="{t["coral"]}"/>'
+    out += text_el(
+        22,
+        19,
+        f'{contact["label"]}{suffix}',
+        size=10.5,
+        color=t['ink'],
+        cls='mono',
+        extra='letter-spacing="0.09em"',
+    )
+    return out + '</svg>\n'
+
+
+def render_intro(tier='desktop', theme='dark'):
+    t = THEMES[theme]
+    w = WIDTHS[tier]
+    h = {'desktop': 112, 'compact': 106, 'mobile': 108}[tier]
+    px = 16 if tier == 'mobile' else 18
+    out = svg_open(w, h, 'Walid El Khoukh — AI & Data Engineer')
+    out += chassis(t, w, h)
+    out += text_el(px, 20, 'ID // WALID EL KHOUKH', 10, t['dim'], 'mono', 'letter-spacing="0.12em"')
+    out += led_dot(w - px - 48, 16.5, r=2.5, color=t['coral'])
+    out += text_el(w - px, 20, 'ONLINE', 9.5, t['muted'], 'mono', 'text-anchor="end" letter-spacing="0.12em"')
+    out += rule(1, 31, w - 1, 31, t['hairline'])
+    if tier == 'mobile':
+        out += text_el(px, 64, 'AI & DATA ENGINEER', 20, t['ink'], 'sans', 'letter-spacing="0.03em"')
+        out += text_el(px, 88, 'Turning complex data into useful tools.', 11.5, t['muted'], 'mono')
+    elif tier == 'compact':
+        out += text_el(px, 64, 'AI & DATA ENGINEER', 22, t['ink'], 'sans', 'letter-spacing="0.03em"')
+        out += text_el(px, 88, 'Turning complex data into useful tools.', 12, t['muted'], 'mono')
+        out += well(t, w - 156, 44, 138, 48, rx=6)
+        out += text_el(w - 146, 62, 'FOCUS', 8.5, t['dim'], 'mono', 'letter-spacing="0.1em"')
+        out += text_el(w - 28, 62, 'DATA + AI', 9, t['ink'], 'mono', 'text-anchor="end"')
+        out += rule(w - 146, 69, w - 28, 69, t['hairline_well'])
+        out += text_el(w - 146, 83, 'STACK', 8.5, t['dim'], 'mono', 'letter-spacing="0.1em"')
+        out += text_el(w - 28, 83, 'PY · TS · SQL', 9, t['coral'], 'mono', 'text-anchor="end"')
     else:
-        out += heading(x,110,'telemetry')
-        stats = [(f'{data["contributions"]:,}','contributions/year'),(str(data['public_repositories']),'public repos'),(str(data['public_pull_requests']),'public PRs'),(str(current_streak(data)),'day streak')]
-        for i,(value,label) in enumerate(stats):
-            xx = x+(i%2)*288 if mobile else x+i*222
-            yy = 168+(i//2)*84 if mobile else 168
-            out += text(xx+100,yy,value,32,WHITE,'text-anchor="middle"')
-            out += text(xx+100,yy+31,label,18,MUTED,'text-anchor="middle"')
-        yy = 335 if mobile else 268
-        out += heading(x,yy,'source --languages',22)
-        parts = language_parts(data['languages']); total=sum(v for _,v in parts)
-        colors=[CORAL,'#87939f','#c7ced6','#4c5663']
-        radius=69; cx=x+86; cy=yy+122; circumference=2*math.pi*radius; offset=0
-        for i,(name,value) in enumerate(parts):
-            length=circumference*value/total if total else 0
-            out += f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{colors[i]}" stroke-width="34" stroke-dasharray="{length:.4f} {circumference-length:.4f}" stroke-dashoffset="{-offset:.4f}" transform="rotate(-90 {cx} {cy})"><title>{escape(name)}: {value/total:.1%}</title></circle>'
-            offset+=length
-            ly=yy+65+i*42
-            out += f'<circle cx="{x+214}" cy="{ly-6}" r="8" fill="{colors[i]}"/>'
-            out += text(x+236,ly,name,18)+text(x+402,ly,f'{value/total:.0%}',18,WHITE,'text-anchor="end"')
-        bx = x if mobile else 510
-        by = 570 if mobile else yy
-        out += heading(bx,by,'game contributions',22)
-        bw=w-2*x if mobile else w-bx-32
-        bh=165 if mobile else 205
-        if not mobile: out += rule(470,250,470,h-30)
+        out += text_el(px, 67, 'AI & DATA ENGINEER', 26, t['ink'], 'sans', 'letter-spacing="0.03em"')
+        out += text_el(px, 92, 'Turning complex data into useful tools.', 13, t['muted'], 'mono')
+        out += well(t, w - 196, 45, 178, 52, rx=6)
+        out += text_el(w - 184, 64, 'FOCUS', 9, t['dim'], 'mono', 'letter-spacing="0.12em"')
+        out += text_el(w - 30, 64, 'DATA + AI', 9.5, t['ink'], 'mono', 'text-anchor="end" letter-spacing="0.08em"')
+        out += rule(w - 184, 72, w - 30, 72, t['hairline_well'])
+        out += text_el(w - 184, 87, 'STACK', 9, t['dim'], 'mono', 'letter-spacing="0.12em"')
+        out += text_el(w - 30, 87, 'PY · TS · SQL', 9.5, t['coral'], 'mono', 'text-anchor="end" letter-spacing="0.06em"')
+    return out + '</svg>\n'
+
+
+def render_projects_header(tier='desktop', theme='dark'):
+    t = THEMES[theme]
+    w = WIDTHS[tier]
+    h = 24
+    px = 4
+    out = svg_open(w, h, 'Projects header', reduced_motion=False)
+    out += led_dot(px + 4, 12, r=2.0, color=t['coral'], glow=False)
+    out += text_el(px + 14, 15.5, 'SYS.PROJECTS', 10, t['dim'], 'mono', 'letter-spacing="0.14em"')
+    out += rule(122, 12, w - 92, 12, t['border_well'])
+    out += text_el(w - px, 15.5, 'UNIT 01–03', 10, t['dim'], 'mono', 'text-anchor="end" letter-spacing="0.12em"')
+    return out + '</svg>\n'
+
+
+def render_project_card(project, tier='desktop', theme='dark'):
+    t = THEMES[theme]
+    has_link = bool(project['url'])
+    logo = project.get('logo')
+    tag_color = t['coral'] if project['tag_accent'] else t['muted']
+    if tier == 'mobile':
+        w, h = 122, 106
+        px = 10
+        out = svg_open(w, h, project['alt'])
+        out += chassis(t, w, h, rx=8)
+        out += text_el(px, 18, project['unit'], 9.5, t['dim'], 'mono', 'letter-spacing="0.12em"')
+        out += led_dot(w - 13, 14.5, r=2.3, color=t['coral'] if has_link else t['muted'], glow=has_link)
+        out += rule(1, 25, w - 1, 25, t['hairline'])
+        lines = project['pad_lines']
+        if logo:
+            out += project_logo_svg(logo, px, 35, size=18, stroke=t['logo_stroke'])
+            out += text_el(px + 23, 49, lines[0], 12.5, t['ink'], 'sans', 'letter-spacing="0.02em"')
+            out += text_el(px, 71, project['pad_sub'], 9.5, t['muted'], 'mono')
+        elif len(lines) == 1:
+            out += text_el(px, 53, lines[0], 13.5, t['ink'], 'sans', 'letter-spacing="0.03em"')
+            out += text_el(px, 71, project['pad_sub'], 9.5, t['muted'], 'mono')
+        else:
+            out += text_el(px, 47, lines[0], 12, t['ink'], 'sans', 'letter-spacing="0.02em"')
+            out += text_el(px, 62, lines[1], 12, t['ink'], 'sans', 'letter-spacing="0.02em"')
+            out += text_el(px, 77, project['pad_sub'], 9.5, t['muted'], 'mono')
+        out += text_el(px, 95, project['tag'], 9, tag_color, 'mono', 'letter-spacing="0.1em"')
+        if has_link:
+            out += text_el(w - px, 95, '↗', 11, t['ink'], 'mono', 'text-anchor="end"')
+        return out + '</svg>\n'
+
+    w, h = (194, 94) if tier == 'compact' else (268, 96)
+    px = 12 if tier == 'compact' else 14
+    out = svg_open(w, h, project['alt'])
+    out += chassis(t, w, h, rx=9)
+    out += text_el(px, 18, project['unit'], 9.5, t['dim'], 'mono', 'letter-spacing="0.12em"')
+    out += f'<rect x="{w - 38}" y="12.5" width="13" height="3" rx="1.5" fill="{t["border"]}"/>'
+    out += led_dot(w - 15, 14, r=2.3, color=t['coral'] if has_link else t['muted'], glow=has_link)
+    out += rule(1, 26, w - 1, 26, t['hairline'])
+    title_sz = 13.5 if tier == 'compact' else 15.5
+    sub_sz = 10.2 if tier == 'compact' else 11
+    if logo:
+        logo_sz = 18 if tier == 'compact' else 20
+        out += project_logo_svg(logo, px, 35.5 if tier == 'compact' else 35, size=logo_sz, stroke=t['logo_stroke'])
+        title_x = px + logo_sz + 8
+    else:
+        title_x = px
+    out += text_el(title_x, 51, project['title'], title_sz, t['ink'], 'sans', 'letter-spacing="0.04em"')
+    out += text_el(px, 68, project['subtitle'], sub_sz, t['muted'], 'mono')
+    out += text_el(px, 85, project['tag'], 9.5, tag_color, 'mono', 'letter-spacing="0.12em"')
+    if has_link:
+        out += text_el(w - px, 85, 'OPEN ↗', 9.5, t['ink'], 'mono', 'text-anchor="end" letter-spacing="0.1em"')
+    else:
+        out += text_el(w - px, 85, 'LOCAL', 9, t['subtle'], 'mono', 'text-anchor="end" letter-spacing="0.1em"')
+    return out + '</svg>\n'
+
+
+def render_language_bars(data, x, y, w, h, theme='dark'):
+    t = THEMES[theme]
+    parts = language_parts(data['languages'])
+    total = sum(v for _, v in parts)
+    out = [well(t, x, y, w, h, rx=7)]
+    out.append(text_el(x + 12, y + 18, 'SOURCE // LANGUAGES', 9.5, t['dim'], 'mono', 'letter-spacing="0.12em"'))
+    if w >= 300:
+        out.append(text_el(x + w - 12, y + 18, 'EXCL. NOTEBOOKS', 8.5, t['subtle'], 'mono', 'text-anchor="end" letter-spacing="0.08em"'))
+    out.append(rule(x + 1, y + 26, x + w - 1, y + 26, t['hairline_well']))
+    if not total:
+        out.append(text_el(x + 12, y + 54, 'NO LANGUAGE DATA', 10.5, t['muted'], 'mono'))
+        return ''.join(out)
+    colors = t['lang_colors']
+    max_share = max(v / total for _, v in parts)
+    full_scale = 0.50 if max_share <= 0.50 else 1.0
+    label_w = 72 if w < 300 else 78
+    pct_w = 32 if w < 300 else 36
+    bar_x = x + 12 + label_w
+    bar_w = w - 24 - label_w - pct_w
+    seg_pitch = 6.2 if w < 300 else 7.0
+    seg_count = max(10, int(bar_w // seg_pitch))
+    seg_w = 3.8 if w < 300 else 4.4
+    seg_h = 10.5
+    row_gap = (h - 38) / max(len(parts), 1)
+    for i, (name, value) in enumerate(parts):
+        share = value / total
+        ry = y + 36 + i * row_gap
+        lit = min(seg_count, max(1, round((share / full_scale) * seg_count)))
+        out.append(text_el(x + 12, ry + 9.5, name, 10 if w < 300 else 10.5, t['muted'], 'mono'))
+        out.append(f'<g><title>{escape(name)}: {share:.1%} of source bytes</title>')
+        for s in range(seg_count):
+            sx = bar_x + s * seg_pitch
+            fill = colors[i] if s < lit else t['led_off']
+            out.append(f'<rect x="{sx:.1f}" y="{ry:.1f}" width="{seg_w:.1f}" height="{seg_h:.1f}" rx="1" fill="{fill}"/>')
+        out.append('</g>')
+        out.append(text_el(x + w - 12, ry + 9.5, f'{share:.0%}', 10 if w < 300 else 10.5, t['ink'], 'mono', 'text-anchor="end"'))
+    return ''.join(out)
+
+
+def render_telemetry(data, tier='desktop', animated=True, theme='dark'):
+    t = THEMES[theme]
+    w = WIDTHS[tier]
+    h = {'desktop': 274, 'compact': 266, 'mobile': 472}[tier]
+    px = 14
+    streak = longest_streak(data)
+    stats = [
+        (f'{data["contributions"]:,}', '/YR', 'CONTRIBUTIONS', ''),
+        (f'{streak}D', 'STREAK', 'LONGEST RUN', 'D'),
+        (str(data['public_pull_requests']), 'PRS', 'PUBLIC AUTHORED', ''),
+        (str(data['public_repositories']), 'REPOS', 'ORIGINAL PUBLIC', ''),
+    ]
+    out = svg_open(w, h, 'GitHub Hardware Telemetry Deck')
+    out += chassis(t, w, h)
+    out += text_el(px + 2, 20, 'TELEMETRY', 10, t['dim'], 'mono', 'letter-spacing="0.14em"')
+    out += led_dot(w - px - 122, 16.5, r=2.3, color=t['coral'])
+    out += text_el(w - px - 2, 20, f'SYNC {data["updated"]}', 9.5, t['dim'], 'mono', 'text-anchor="end" letter-spacing="0.08em"')
+    out += rule(1, 30, w - 1, 30, t['hairline'])
+
+    if tier == 'mobile':
+        kpi_h = 126
+        out += well(t, px, 40, w - 2 * px, kpi_h, rx=7)
+        mid_x = w // 2
+        mid_y = 40 + kpi_h // 2
+        out += rule(mid_x, 48, mid_x, 40 + kpi_h - 8, t['kpi_divider'])
+        out += rule(px + 10, mid_y, w - px - 10, mid_y, t['kpi_divider'])
+        for i, (val, unit, sub, accent) in enumerate(stats):
+            cx = px + 14 + (i % 2) * ((w - 2 * px) // 2)
+            cy = 40 + 12 + (i // 2) * (kpi_h // 2)
+            dots, end_x = dot_matrix_text(
+                cx, cy, val, pitch=3.2, dot=2.2, color=t['ink'], accent_suffix=accent, accent_color=t['coral']
+            )
+            out += dots
+            out += text_el(end_x + 5, cy + 21, unit, 8.5, t['coral'] if accent else t['dim'], 'mono', 'letter-spacing="0.08em"')
+            out += text_el(cx, cy + 37, sub, 8.5, t['subtle'], 'mono', 'letter-spacing="0.1em"')
+        out += render_language_bars(data, px, 176, w - 2 * px, 134, theme=theme)
+        by, bh = 320, 138
+        out += well(t, px, by, w - 2 * px, bh, rx=7)
+        out += text_el(px + 12, by + 18, 'MATRIX // BREAKOUT', 9.5, t['dim'], 'mono', 'letter-spacing="0.12em"')
+        out += text_el(w - px - 12, by + 18, '32S LOOP', 8.5, t['subtle'], 'mono', 'text-anchor="end" letter-spacing="0.08em"')
+        out += rule(px + 1, by + 26, w - px - 1, by + 26, t['hairline_well'])
+        bw, b_inner_h = w - 2 * px - 22, bh - 36
         if animated:
-            out += '<g class="motion">'+breakout(data,bx,by+33,bw,bh,True)+'</g>'
-            out += '<g class="still">'+breakout(data,bx,by+33,bw,bh,False)+'</g>'
-        else: out += breakout(data,bx,by+33,bw,bh,False)
-    return out+'</svg>\n'
+            out += '<g class="motion">' + breakout(data, px + 11, by + 33, bw, b_inner_h, True, theme=theme) + '</g>'
+            out += '<g class="still">' + breakout(data, px + 11, by + 33, bw, b_inner_h, False, theme=theme) + '</g>'
+        else:
+            out += breakout(data, px + 11, by + 33, bw, b_inner_h, False, theme=theme)
+    else:
+        kpi_w = w - 2 * px
+        kpi_h = 66 if tier == 'compact' else 72
+        out += well(t, px, 40, kpi_w, kpi_h, rx=7)
+        col_w = kpi_w / 4
+        pitch = 2.9 if tier == 'compact' else 3.8
+        dot = 2.0 if tier == 'compact' else 2.6
+        for i, (val, unit, sub, accent) in enumerate(stats):
+            col_x = px + i * col_w
+            if i > 0:
+                out += rule(round(col_x), 50, round(col_x), 40 + kpi_h - 10, t['kpi_divider'])
+            cx = col_x + (12 if tier == 'compact' else 18)
+            cy = 51 if tier == 'compact' else 52
+            dots, end_x = dot_matrix_text(
+                cx, cy, val, pitch=pitch, dot=dot, color=t['ink'], accent_suffix=accent, accent_color=t['coral']
+            )
+            out += dots
+            unit_y = cy + (19 if tier == 'compact' else 25)
+            sub_y = cy + (39 if tier == 'compact' else 46)
+            out += text_el(
+                end_x + (5 if tier == 'compact' else 7),
+                unit_y,
+                unit,
+                8.5 if tier == 'compact' else 9.5,
+                t['coral'] if accent else t['dim'],
+                'mono',
+                'letter-spacing="0.06em"',
+            )
+            out += text_el(cx, sub_y, sub, 8 if tier == 'compact' else 9, t['subtle'], 'mono', 'letter-spacing="0.1em"')
+
+        bay_y = 40 + kpi_h + 10
+        bay_h = h - bay_y - 14
+        gap = 10 if tier == 'compact' else 12
+        bay_w = (w - 2 * px - gap) // 2
+        out += render_language_bars(data, px, bay_y, bay_w, bay_h, theme=theme)
+
+        rx = px + bay_w + gap
+        out += well(t, rx, bay_y, bay_w, bay_h, rx=7)
+        out += text_el(rx + 12, bay_y + 18, 'MATRIX // BREAKOUT', 9.5, t['dim'], 'mono', 'letter-spacing="0.12em"')
+        if bay_w >= 300:
+            out += text_el(rx + bay_w - 12, bay_y + 18, '32S LOOP', 8.5, t['subtle'], 'mono', 'text-anchor="end" letter-spacing="0.08em"')
+        out += rule(rx + 1, bay_y + 26, rx + bay_w - 1, bay_y + 26, t['hairline_well'])
+        bw = bay_w - 20
+        bh = bay_h - 36
+        if animated:
+            out += '<g class="motion">' + breakout(data, rx + 10, bay_y + 33, bw, bh, True, theme=theme) + '</g>'
+            out += '<g class="still">' + breakout(data, rx + 10, bay_y + 33, bw, bh, False, theme=theme) + '</g>'
+        else:
+            out += breakout(data, rx + 10, bay_y + 33, bw, bh, False, theme=theme)
+
+    return out + '</svg>\n'
+
+
+def render(data, mobile=False, animated=True, panel='activity', tier=None, theme='dark'):
+    if tier is None:
+        tier = 'mobile' if mobile else 'desktop'
+    if panel == 'intro':
+        return render_intro(tier=tier, theme=theme)
+    if panel == 'projects-header':
+        return render_projects_header(tier=tier, theme=theme)
+    if panel.startswith('project-'):
+        slug = panel.removeprefix('project-')
+        project = next(p for p in PROJECTS if p['slug'] == slug)
+        return render_project_card(project, tier=tier, theme=theme)
+    if panel == 'activity':
+        return render_telemetry(data, tier=tier, animated=animated, theme=theme)
+    raise ValueError(f'Unknown panel: {panel}')
+
+
+def picture_block(base, width, alt, inline=False):
+    sources = [
+        f'<source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/{base}-light-mobile.svg">',
+        f'<source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/{base}-light-compact.svg">',
+        f'<source media="(prefers-color-scheme: light)" srcset="./assets/{base}-light.svg">',
+        f'<source media="(max-width: 640px)" srcset="./assets/{base}-mobile.svg">',
+        f'<source media="(max-width: 1012px)" srcset="./assets/{base}-compact.svg">',
+        f'<img src="./assets/{base}.svg" width="{width}" alt="{escape(alt)}">',
+    ]
+    if inline:
+        return '<picture>' + ''.join(sources) + '</picture>'
+    return '<picture>\n  ' + '\n  '.join(sources) + '\n</picture>'
 
 
 def readme(data):
-    return f'''<p align="center">
-  <a href="https://walidelkhoukh.com"><img src="./assets/contact-portfolio.svg" width="172" height="47" alt="Portfolio"></a>
-  <a href="https://www.linkedin.com/in/walid-elkhoukh"><img src="./assets/contact-linkedin.svg" width="159" height="47" alt="LinkedIn"></a>
-  <a href="mailto:contact@walidelkhoukh.com"><img src="./assets/contact-email.svg" width="127" height="47" alt="Email"></a>
+    contact_links = '\n'.join(
+        f'  <a href="{c["url"]}"><picture>'
+        f'<source media="(prefers-color-scheme: light)" srcset="./assets/contact-{c["slug"]}-light.svg">'
+        f'<img src="./assets/contact-{c["slug"]}.svg" width="{c["width"]}" height="30" alt="{c["alt"]}">'
+        f'</picture></a>'
+        for c in CONTACTS
+    )
+    cards = []
+    for p in PROJECTS:
+        pic = picture_block(f'project-{p["slug"]}', '32.2%', p['alt'], inline=True)
+        cards.append(f'  <a href="{p["url"]}">{pic}</a>' if p['url'] else f'  {pic}')
+    projects_block = '<p align="center">\n' + '\n'.join(cards) + '\n</p>'
+
+    note_lines = []
+    for p in PROJECTS:
+        name = 'VidLoom' if p['slug'] == 'vidloom' else p['title'].title()
+        if p['url']:
+            line = f'- [{name}]({p["url"]}) — {p["notes"]}'
+            if p['repo'] and p['repo'] != p['url']:
+                line += f' · [source]({p["repo"]})'
+        else:
+            line = f'- {name} — {p["notes"]}'
+        note_lines.append(line)
+    project_notes = '\n'.join(note_lines)
+
+    intro_pic = picture_block(
+        'intro',
+        '100%',
+        'Walid El Khoukh — AI & Data Engineer. Turning complex data into useful tools.',
+    )
+    header_pic = picture_block('projects-header', '100%', 'Projects: Unit 01 to 03')
+    telemetry_pic = picture_block(
+        'terminal',
+        '100%',
+        'GitHub telemetry: contributions, original public repositories, pull requests, longest contribution streak, source languages excluding notebooks and animated Breakout. Exact statistics and definitions below.',
+    )
+
+    return f'''{intro_pic}
+
+<p align="center">
+{contact_links}
 </p>
 
-<picture>
-  <source media="(max-width: 640px)" srcset="./assets/intro-mobile.svg">
-  <img src="./assets/intro.svg" width="940" alt="Walid El Khoukh — AI &amp; Data Engineer. Turning complex data into useful tools.">
-</picture>
-<br><br>
-<picture>
-  <source media="(max-width: 640px)" srcset="./assets/projects-mobile.svg">
-  <img src="./assets/projects.svg" width="940" alt="Projects: MonÉlu — civic data and AI; Agentarium — agent tooling; Interview Prep — learning tools. Links in text version below.">
-</picture>
-<br><br>
-<picture>
-  <source media="(max-width: 640px)" srcset="./assets/terminal-mobile.svg">
-  <img src="./assets/terminal.svg" width="940" alt="GitHub telemetry: contributions, repositories, pull requests, current contribution streak, source languages excluding notebooks and animated Breakout. Exact statistics and definitions below.">
-</picture>
+{header_pic}
+
+{projects_block}
+
+{telemetry_pic}
 
 <details>
 <summary>Text version &amp; data notes</summary>
@@ -308,15 +841,13 @@ def readme(data):
 
 Turning complex data into useful tools.
 
-- [MonÉlu](https://mon-elu.vercel.app/) — civic data & AI · [source](https://github.com/Walid-peach/MonElu)
-- Agentarium — agent tooling. No public demo linked yet.
-- [Interview Prep](https://walid-peach.github.io/interview-prep/) — learning tools · [source](https://github.com/Walid-peach/interview-prep)
+{project_notes}
 
-**Snapshot: {data['updated']} UTC.** {data['contributions']:,} contributions in GitHub's rolling-year calendar; {data['public_repositories']} public, owned, non-fork repositories; {data['public_pull_requests']} public pull requests authored, all time; **{current_streak(data)} day contribution streak**.
+**Snapshot: {data['updated']} UTC.** {data['contributions']:,} contributions in GitHub's rolling-year calendar; {data['public_repositories']} public, owned, non-fork repositories; {data['public_pull_requests']} public pull requests authored, all time; **{longest_streak(data)} day longest contribution streak**.
 
-The streak counts consecutive days with GitHub contributions, including commits, pull requests and other qualifying activity; it does not count pushes specifically. A day without activity breaks the streak, except that the snapshot day has until its end to qualify. The streak is calculated from the available rolling-year calendar at each daily refresh.
+The longest streak counts the longest consecutive run of days with GitHub contributions in the rolling-year calendar, including commits, pull requests and other qualifying activity; it does not count pushes specifically. It is recalculated from the available rolling-year calendar at each daily refresh.
 
-Language proportions measure source bytes across public, owned, non-fork repositories, excluding Jupyter notebooks from both the donut chart and its percentages. They are not proficiency ratings. Breakout auto-plays over the calendar; cells disappear when hit and reset each loop. It is an animation, not an interactive game. Reduced-motion preferences show a static calendar.
+Language proportions measure source bytes across public, owned, non-fork repositories, excluding Jupyter notebooks from both the LED meter and its percentages. They are not proficiency ratings. Breakout auto-plays over the calendar; cells disappear when hit and reset each loop. It is an animation, not an interactive game. Reduced-motion preferences show a static calendar.
 
 [Portfolio](https://walidelkhoukh.com) · [LinkedIn](https://www.linkedin.com/in/walid-elkhoukh) · [Email](mailto:contact@walidelkhoukh.com)
 
@@ -330,10 +861,25 @@ def main():
     args = parser.parse_args()
     data = refresh() if args.refresh else json.loads((ROOT / 'data/profile.json').read_text())
     validate(data)
-    for mobile in (False, True):
-        for name,panel in [('terminal','activity'),('intro','intro'),('projects','projects')]:
-            filename = name+('-mobile' if mobile else '')+'.svg'
-            (ROOT / 'assets' / filename).write_text(render(data,mobile,panel=panel))
+    assets = ROOT / 'assets'
+    for theme in ('dark', 'light'):
+        t_suffix = '' if theme == 'dark' else '-light'
+        for contact in CONTACTS:
+            (assets / f'contact-{contact["slug"]}{t_suffix}.svg').write_text(
+                render_contact(contact, theme=theme)
+            )
+    panels = (
+        [('intro', 'intro'), ('projects-header', 'projects-header'), ('terminal', 'activity')]
+        + [(f'project-{p["slug"]}', f'project-{p["slug"]}') for p in PROJECTS]
+    )
+    tier_suffix = {'desktop': '', 'compact': '-compact', 'mobile': '-mobile'}
+    for theme in ('dark', 'light'):
+        t_suffix = '' if theme == 'dark' else '-light'
+        for tier, suffix in tier_suffix.items():
+            for filename_base, panel in panels:
+                (assets / f'{filename_base}{t_suffix}{suffix}.svg').write_text(
+                    render(data, tier=tier, panel=panel, theme=theme)
+                )
     (ROOT / 'README.md').write_text(readme(data))
 
 
