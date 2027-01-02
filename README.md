@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="https://mon-elu.vercel.app/"><picture><source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/project-monelu-light-mobile.svg"><source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/project-monelu-light-compact.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/project-monelu-light.svg"><source media="(max-width: 640px)" srcset="./assets/project-monelu-mobile.svg"><source media="(max-width: 1012px)" srcset="./assets/project-monelu-compact.svg"><img src="./assets/project-monelu.svg" width="32.2%" alt="01 MonÉlu — Civic data and AI (Live demo)"></picture></a>
-  <picture><source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/project-vidloom-light-mobile.svg"><source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/project-vidloom-light-compact.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/project-vidloom-light.svg"><source media="(max-width: 640px)" srcset="./assets/project-vidloom-mobile.svg"><source media="(max-width: 1012px)" srcset="./assets/project-vidloom-compact.svg"><img src="./assets/project-vidloom.svg" width="32.2%" alt="02 VidLoom — Local video and voice studio"></picture>
+  <a href="https://github.com/Walid-peach/Vidloom"><picture><source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/project-vidloom-light-mobile.svg"><source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/project-vidloom-light-compact.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/project-vidloom-light.svg"><source media="(max-width: 640px)" srcset="./assets/project-vidloom-mobile.svg"><source media="(max-width: 1012px)" srcset="./assets/project-vidloom-compact.svg"><img src="./assets/project-vidloom.svg" width="32.2%" alt="02 VidLoom — Local video and voice studio (GitHub repository)"></picture></a>
   <a href="https://walid-peach.github.io/interview-prep/"><picture><source media="(prefers-color-scheme: light) and (max-width: 640px)" srcset="./assets/project-interview-prep-light-mobile.svg"><source media="(prefers-color-scheme: light) and (max-width: 1012px)" srcset="./assets/project-interview-prep-light-compact.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/project-interview-prep-light.svg"><source media="(max-width: 640px)" srcset="./assets/project-interview-prep-mobile.svg"><source media="(max-width: 1012px)" srcset="./assets/project-interview-prep-compact.svg"><img src="./assets/project-interview-prep.svg" width="32.2%" alt="03 Interview Prep — Data engineering flashcards (Live demo)"></picture></a>
 </p>
 
@@ -37,7 +37,7 @@
 Turning complex data into useful tools.
 
 - [Monélu](https://mon-elu.vercel.app/) — civic data & AI · [source](https://github.com/Walid-peach/MonElu)
-- VidLoom — local video & voice studio. Private repo, no public link yet.
+- [VidLoom](https://github.com/Walid-peach/Vidloom) — local video & voice studio
 - [Interview Prep](https://walid-peach.github.io/interview-prep/) — data engineering flashcards · [source](https://github.com/Walid-peach/interview-prep)
 
 **Snapshot: 2027-01-02 UTC.** 3,882 contributions in GitHub's rolling-year calendar; 18 public, owned, non-fork repositories; 548 public pull requests authored, all time; **180 day longest contribution streak**.

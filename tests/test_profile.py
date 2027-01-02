@@ -79,8 +79,21 @@ class ProfileTests(unittest.TestCase):
         self.assertIn('contact-portfolio-compact.svg', md)
         self.assertIn('contact-portfolio-light-mobile.svg', md)
         self.assertIn('project-vidloom-light.svg', md)
+        self.assertIn('<a href="https://github.com/Walid-peach/Vidloom"><picture>', md)
+        self.assertIn('- [VidLoom](https://github.com/Walid-peach/Vidloom) — local video & voice studio', md)
+        self.assertNotIn('Private repo', md)
         self.assertNotIn('wootd', md)
         self.assertIn('longest contribution streak', md)
+
+    def test_vidloom_card_is_live_and_clickable(self):
+        for theme in ('dark', 'light'):
+            svg = p.render(self.data, tier='desktop', panel='project-vidloom', theme=theme)
+            self.assertIn('>LIVE<', svg)
+            self.assertIn('>OPEN ↗<', svg)
+            self.assertNotIn('>LOCAL<', svg)
+            mobile_svg = p.render(self.data, tier='mobile', panel='project-vidloom', theme=theme)
+            self.assertIn('>LIVE<', mobile_svg)
+            self.assertIn('>↗<', mobile_svg)
 
     def test_ball_stays_inside_playfield_and_hits_only_active_bricks(self):
         bricks = [{'x': c * 15, 'y': r * 15, 'size': 11, 'count': (c + r) % 2}
